@@ -2,6 +2,7 @@
 /.mygo/
 mygo_windows_*.syso
 /dist/
+/release/
 *.key
 .DS_Store
 /.docs/
