@@ -9035,6 +9035,56 @@ func (msgs Messages) LocalTerminals() string {
 	return Catalog.Format(msgs.locale, "localTerminals", nil)
 }
 
+// LocalTerminalCount says "{count, plural, one {# local terminal} other {# local terminals}}"
+// in the language the app shows.
+func LocalTerminalCount(count int) string { return In(i18n.Locale()).LocalTerminalCount(count) }
+
+// LocalTerminalCount says "{count, plural, one {# local terminal} other {# local terminals}}"
+// in the language of msgs.
+func (msgs Messages) LocalTerminalCount(count int) string {
+	return Catalog.Format(msgs.locale, "localTerminalCount", map[string]any{"count": count})
+}
+
+// SidebarSSH says "SSH"
+// in the language the app shows.
+func SidebarSSH() string { return In(i18n.Locale()).SidebarSSH() }
+
+// SidebarSSH says "SSH"
+// in the language of msgs.
+func (msgs Messages) SidebarSSH() string {
+	return Catalog.Format(msgs.locale, "sidebarSSH", nil)
+}
+
+// SearchLocalTerminals says "Search local terminals"
+// in the language the app shows.
+func SearchLocalTerminals() string { return In(i18n.Locale()).SearchLocalTerminals() }
+
+// SearchLocalTerminals says "Search local terminals"
+// in the language of msgs.
+func (msgs Messages) SearchLocalTerminals() string {
+	return Catalog.Format(msgs.locale, "searchLocalTerminals", nil)
+}
+
+// NoLocalTerminals says "No local terminals yet"
+// in the language the app shows.
+func NoLocalTerminals() string { return In(i18n.Locale()).NoLocalTerminals() }
+
+// NoLocalTerminals says "No local terminals yet"
+// in the language of msgs.
+func (msgs Messages) NoLocalTerminals() string {
+	return Catalog.Format(msgs.locale, "noLocalTerminals", nil)
+}
+
+// NoLocalTerminalsHint says "Use + to create one, or click + in a group."
+// in the language the app shows.
+func NoLocalTerminalsHint() string { return In(i18n.Locale()).NoLocalTerminalsHint() }
+
+// NoLocalTerminalsHint says "Use + to create one, or click + in a group."
+// in the language of msgs.
+func (msgs Messages) NoLocalTerminalsHint() string {
+	return Catalog.Format(msgs.locale, "noLocalTerminalsHint", nil)
+}
+
 // NewLocalTerminal says "New local terminal…"
 // in the language the app shows.
 func NewLocalTerminal() string { return In(i18n.Locale()).NewLocalTerminal() }

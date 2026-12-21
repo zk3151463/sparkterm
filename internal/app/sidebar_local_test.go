@@ -7,10 +7,12 @@ import (
 	"github.com/manke/sparkterm/locales"
 )
 
-// TestSidebarLocalTerminalsFirst: the sidebar starts with the local
-// terminals section, its new-terminal item above every host and group.
+// TestSidebarLocalTerminalsFirst: the sidebar defaults to the local
+// terminals view, with its project groups and no pinned new-terminal
+// button at the top.
 func TestSidebarLocalTerminalsFirst(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.sideMode = sideLocal
 	addGroupedHost(t, a, "web", "Prod")
 	if _, err := a.SaveProfile(settings.Profile{Name: "loose"}); err != nil {
 		t.Fatal(err)
@@ -20,18 +22,54 @@ func TestSidebarLocalTerminalsFirst(t *testing.T) {
 	}
 	tt.Frame()
 	loc := mustFind(t, tt, "Local terminals")
-	if _, ok := tt.Find("New local terminal…"); !ok {
-		t.Fatalf("no new local terminal item: %q", tt.Texts())
-	}
 	prod := mustFind(t, tt, "Prod")
-	web := mustFind(t, tt, "web")
-	if loc.Y > prod.Y || loc.Y > web.Y {
-		t.Errorf("local terminals at %v, not first: Prod %v, web %v", loc, prod, web)
-	}
-	// Within a project group, its local terminal comes before its hosts.
 	app := mustFind(t, tt, "app")
-	if app.Y > web.Y {
-		t.Errorf("local terminal at %v after host at %v in the group", app, web)
+	loose := mustFind(t, tt, "loose")
+	if loc.Y > prod.Y || loc.Y > app.Y || loc.Y > loose.Y {
+		t.Errorf("local terminals at %v, not first: Prod %v, app %v, loose %v", loc, prod, app, loose)
+	}
+	if row, ok := tt.Find("New local terminal…"); !ok || row.Y < prod.Y {
+		t.Errorf("a new local terminal row is pinned at the top: %v, Prod at %v", row, prod)
+	}
+	if tt.HasText("web") {
+		t.Errorf("the local terminals view shows a host: %q", tt.Texts())
+	}
+	if !tt.HasText("SSH") {
+		t.Errorf("the secondary SSH view switch is missing: %q", tt.Texts())
+	}
+}
+
+// TestSidebarModeSwitch: local terminals are the default view; SSH is the
+// secondary view that brings back hosts, groups and creating hosts.
+func TestSidebarModeSwitch(t *testing.T) {
+	a, tt := newTestApp(t)
+	a.sideMode = sideLocal
+	addGroupedHost(t, a, "web", "Prod")
+	if _, err := a.SaveProfile(settings.Profile{Name: "app", Group: "Prod"}); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText("app") || tt.HasText("web") {
+		t.Fatalf("local view: %q", tt.Texts())
+	}
+	mustClick(t, tt, "SSH")
+	tt.Frame()
+	if a.sideMode != sideSSH {
+		t.Fatal("did not switch to SSH")
+	}
+	if !tt.HasText("web") || tt.HasText("app") {
+		t.Fatalf("SSH view: %q", tt.Texts())
+	}
+	mustClick(t, tt, "Add")
+	tt.Frame()
+	if !tt.HasText("New Host") || !tt.HasText("New group") {
+		t.Fatalf("SSH add menu lost creating hosts or groups: %q", tt.Texts())
+	}
+	tt.CloseMenu()
+	mustClick(t, tt, "Local terminals")
+	tt.Frame()
+	if a.sideMode != sideLocal || !tt.HasText("app") {
+		t.Fatalf("back to local view: mode %v, %q", a.sideMode, tt.Texts())
 	}
 }
 
@@ -39,6 +77,7 @@ func TestSidebarLocalTerminalsFirst(t *testing.T) {
 // deleting a project group keeps its local terminals in step with it.
 func TestSidebarProfileGroupsFollowGroups(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.sideMode = sideLocal
 	addGroupedHost(t, a, "web", "Prod")
 	p, err := a.SaveProfile(settings.Profile{Name: "api", Group: "Prod"})
 	if err != nil {
@@ -91,6 +130,7 @@ func TestSidebarProfileGroupsFollowGroups(t *testing.T) {
 // into the group it was opened from, and the sidebar shows it there.
 func TestProfileFormCreatesInGroup(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.sideMode = sideLocal
 	addGroupedHost(t, a, "web", "Prod")
 	a.openProfileForm(nil, "Prod")
 	tt.Frame()
@@ -110,35 +150,25 @@ func TestProfileFormCreatesInGroup(t *testing.T) {
 	}
 }
 
-// TestSidebarNewLocalTerminalActions: the top item opens the profile
-// sheet instead of spawning a terminal on one click, and a group's
-// hover add button opens the same sheet in that group.
-func TestSidebarNewLocalTerminalActions(t *testing.T) {
+// TestSidebarGroupCreatesLocalTerminal: inside an open project group a
+// clickable row creates a local terminal in that group.
+func TestSidebarGroupCreatesLocalTerminal(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.sideMode = sideLocal
 	addGroupedHost(t, a, "web", "Prod")
 	tt.Frame()
+	// The row sits inside the group, below the group's header.
+	prod := mustFind(t, tt, "Prod")
+	row := mustFind(t, tt, "New local terminal…")
+	if row.Y < prod.Y {
+		t.Fatalf("new local terminal row at %v, not inside the group at %v", row, prod)
+	}
 	mustClick(t, tt, "New local terminal…")
 	tt.Frame()
-	if a.profile == nil || a.profiling == false {
-		t.Fatalf("top item did not open the sheet: %q", tt.Texts())
+	if a.profile == nil || a.profile.group != "Prod" {
+		t.Fatalf("row opened %+v", a.profile)
 	}
 	if len(a.conns) != 0 {
-		t.Fatalf("top item spawned a terminal: %d panes", len(a.conns))
-	}
-	a.profiling, a.profile = false, nil
-	tt.Frame()
-
-	// Hovering the group header shows its add button, which opens the
-	// sheet in that group without toggling the group.
-	head := mustFind(t, tt, "Prod")
-	tt.Move(head.X+head.W/2, head.Y+head.H/2)
-	tt.Frame()
-	mustClick(t, tt, "New local terminal in this group")
-	tt.Frame()
-	if a.profile == nil || a.profile.group != "Prod" {
-		t.Fatalf("group add opened %+v", a.profile)
-	}
-	if !*a.section("g:Prod") {
-		t.Fatal("clicking the add button collapsed the group")
+		t.Fatalf("row spawned a terminal: %d panes", len(a.conns))
 	}
 }

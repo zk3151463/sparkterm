@@ -46,38 +46,16 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 		sec.Margin(theme.Space(3), 0, 0, 0)
 	}
 	sec.Children(func() {
-		addKey := "gnew:" + g
-		head := ui.Row(c.Key("head")).Height(groupRowHeight).Shrink(0).Padding(0, theme.Space(2)).Gap(theme.Space(1.5)).
-			AlignItems(ui.Center).Radius(theme.RadiusControl).Role(ui.RoleTreeItem)
-		hovered := head.Hovered()
-		if hovered {
-			head.Background(tok.Hover).Padding(0, groupAddWidth, 0, theme.Space(2))
+		addLabel := m.NewLocalTerminalInGroup()
+		onAdd := func() { a.openProfileForm(nil, g) }
+		if a.sideMode == sideSSH {
+			addLabel = m.NewHostInGroup()
+			onAdd = func() {
+				a.openEditor(nil)
+				a.form.group = g
+			}
 		}
-		if head.Clicked() {
-			*open = !*open
-		}
-		head.Expanded(*open).Children(func() {
-			arrow := icons.GroupClosed
-			if *open {
-				arrow = icons.GroupOpen
-			}
-			ui.Icon(c, arrow.SVG).Size(14, 14).Shrink(0).TextColor(tok.TextMuted)
-			if a.multi.on {
-				pickBox(c, "pick", assets.GroupLeaf(g), a.groupPick(g), func(on bool) { a.pickGroup(g, on) })
-			}
-			groupGlyph(c, tok, a.store.GroupLook(g), 16)
-			ui.Text(c, assets.GroupLeaf(g)).Grow(1).Shrink(1).MinWidth(0).SingleLine()
-			ui.Text(c, strconv.Itoa(count)).FontSize(theme.Footnote).TextColor(tok.TextMuted).Shrink(0).Label(m.GroupItemCount(count))
-			acts := ui.Row(c.Key("acts")).Absolute().Top(0).Bottom(0).Right(4).Gap(2).AlignItems(ui.Center)
-			if !hovered {
-				acts.Invisible()
-			}
-			acts.Children(func() {
-				if (IconButton{Icon: icons.Add, Label: m.NewLocalTerminalInGroup(), Size: Small}).Clicked(c, addKey) {
-					a.openProfileForm(nil, g)
-				}
-			})
-		})
+		a.groupHead(c, m, tok, g, count, open, addLabel, onAdd)
 		if !*open {
 			return
 		}
@@ -109,6 +87,44 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 	a.groupMenu(c, m, tok, sec, g)
 }
 
+// groupHead is a group's header: an arrow, its icon, its name and its
+// count, and while the pointer rests on it, a button adding a local
+// terminal or a host to the group.
+func (a *App) groupHead(c *ui.Context, m locales.Messages, tok theme.Tokens, g string, count int, open *bool, addLabel string, onAdd func()) {
+	addKey := "gadd:" + g
+	head := ui.Row(c.Key("head")).Height(groupRowHeight).Shrink(0).Padding(0, theme.Space(2)).Gap(theme.Space(1.5)).
+		AlignItems(ui.Center).Radius(theme.RadiusControl).Role(ui.RoleTreeItem)
+	hovered := head.Hovered()
+	if hovered {
+		head.Background(tok.Hover).Padding(0, groupAddWidth, 0, theme.Space(2))
+	}
+	if head.Clicked() {
+		*open = !*open
+	}
+	head.Expanded(*open).Children(func() {
+		arrow := icons.GroupClosed
+		if *open {
+			arrow = icons.GroupOpen
+		}
+		ui.Icon(c, arrow.SVG).Size(14, 14).Shrink(0).TextColor(tok.TextMuted)
+		if a.multi.on && a.sideMode == sideSSH {
+			pickBox(c, "pick", assets.GroupLeaf(g), a.groupPick(g), func(on bool) { a.pickGroup(g, on) })
+		}
+		groupGlyph(c, tok, a.store.GroupLook(g), 16)
+		ui.Text(c, assets.GroupLeaf(g)).Grow(1).Shrink(1).MinWidth(0).SingleLine()
+		ui.Text(c, strconv.Itoa(count)).FontSize(theme.Footnote).TextColor(tok.TextMuted).Shrink(0).Label(m.GroupItemCount(count))
+		acts := ui.Row(c.Key("acts")).Absolute().Top(0).Bottom(0).Right(4).Gap(2).AlignItems(ui.Center)
+		if !hovered {
+			acts.Invisible()
+		}
+		acts.Children(func() {
+			if (IconButton{Icon: icons.Add, Label: addLabel, Size: Small}).Clicked(c, addKey) {
+				onAdd()
+			}
+		})
+	})
+}
+
 // groupGuide draws the guide of a group beside one of its subgroups or
 // hosts: down its whole height, from just under the group's arrow for the
 // first, and for the last down to the middle of its first row and into it,
@@ -135,17 +151,24 @@ func groupGuide(p *ui.Painter, r ui.Rect, tok theme.Tokens, first, last bool) {
 // groups dropped on it.
 func (a *App) groupMenu(c *ui.Context, m locales.Messages, tok theme.Tokens, sec ui.Element, g string) {
 	a.contextMenu(sec, func() []menuEntry {
-		return []menuEntry{
-			{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }},
-			{Icon: icons.Add, Label: m.NewHostInGroup(), Do: func() {
-				a.openEditor(nil)
-				a.form.group = g
-			}},
-			{Icon: icons.NewFolder, Label: m.NewSubgroup(), Do: func() { a.openSubgroupForm(g) }},
-			{Icon: icons.Edit, Label: m.EditGroup(), Do: func() { a.openGroupForm(g, "") }},
-			menuSep,
-			{Icon: icons.Delete, Label: m.DeleteGroup(), Danger: true, Do: func() { a.groupDelete, a.groupDeleting = g, true }},
+		var out []menuEntry
+		if a.sideMode == sideLocal {
+			out = append(out, menuEntry{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }})
+		} else {
+			out = append(out,
+				menuEntry{Icon: icons.Add, Label: m.NewHostInGroup(), Do: func() {
+					a.openEditor(nil)
+					a.form.group = g
+				}},
+				menuEntry{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }},
+			)
 		}
+		return append(out,
+			menuEntry{Icon: icons.NewFolder, Label: m.NewSubgroup(), Do: func() { a.openSubgroupForm(g) }},
+			menuEntry{Icon: icons.Edit, Label: m.EditGroup(), Do: func() { a.openGroupForm(g, "") }},
+			menuSep,
+			menuEntry{Icon: icons.Delete, Label: m.DeleteGroup(), Danger: true, Do: func() { a.groupDelete, a.groupDeleting = g, true }},
+		)
 	})
 	a.groupDragDrop(c, m, tok, sec, g)
 }
@@ -289,6 +312,12 @@ func groupMoveError(m locales.Messages, err error) string {
 // Include sections hidden by search, but ignore stale state of deleted groups.
 func (a *App) sidebarSectionKeys() []string {
 	var keys []string
+	if a.sideMode == sideLocal {
+		for _, g := range a.allGroups() {
+			keys = append(keys, "g:"+g)
+		}
+		return keys
+	}
 	for _, g := range a.store.Groups() {
 		keys = append(keys, "g:"+g)
 	}

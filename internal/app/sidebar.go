@@ -52,100 +52,23 @@ func (a *App) sidebarView(c *ui.Context, m locales.Messages, tok theme.Tokens) {
 		return
 	}
 	ui.Column(c).Fill().Children(func() {
-		// Choosing several and the search, each opening into its own bar
-		// across the row, then measuring the hosts, folding the groups and
-		// adding: a new host or group, a host typed on the spot, or the
-		// hosts of ~/.ssh/config.
-		ui.Row(c.Key("sbtools")).Padding(8, 8, 6, 8).Gap(4).AlignItems(ui.Center).Children(func() {
-			// as high as the field, so that the row keeps its size
-			ui.Box(c).Size(0, 30).Shrink(0)
-			switch {
-			case a.multi.on:
-				a.multiSelectBar(c, m, tok)
-				return
-			case a.searchOpen || a.search != "":
-				a.searchBox(c, m, tok)
-				return
-			}
-			if (IconButton{Icon: icons.MultiSelect, Label: m.MultiSelect(), Disabled: a.store.Len()+len(a.store.Groups()) == 0}).Clicked(c, "multi") {
-				a.OpenMultiSelect()
-			}
-			search := IconButton{Icon: icons.Search, Label: m.SearchHosts()}.Show(c, "search")
-			if a.searchFocus {
-				search.Focus()
-				a.searchFocus = false
-			}
-			if search.Clicked() {
-				a.OpenSearch()
-			}
-			ui.Spacer(c)
-			if (IconButton{Icon: icons.TestLatency, Label: m.TestLatency(), Disabled: a.store.Len() == 0 || a.pinging()}).Clicked(c, "ping") {
-				a.PingAll()
-			}
-			a.sidebarSectionsButton(c, m)
-			a.menuButton(c, "newhost", IconButton{Icon: icons.Add, Label: m.AddMenu()}, func() []menuEntry {
-				return a.addEntries(m)
-			})
-		})
-		favs, groups, byGroup := a.sideHosts.get(a.store, a.search)
-		profiles := a.sidebarProfiles(a.search)
-		groups = mergeProfileGroups(groups, profiles)
-		sb := ui.Sidebar(c.Key("hosts"), &a.selected, func() {
-			var localOpen *bool
-			if len(a.settings.Profiles) > 0 {
-				localOpen = a.section("local")
-			}
-			local := ui.SidebarSection(c.Key("s:local"), m.LocalTerminals(), localOpen, func() {
-				a.localTerminalItem(c, m)
-				for _, p := range profiles[""] {
-					a.profileItem(c, m, p, "")
-				}
-			})
-			a.localSectionMenu(c, m, tok, local)
-			if a.store.Len() == 0 && len(a.store.Groups()) == 0 && a.search == "" {
-				ui.Column(c).Padding(16).Gap(6).Children(func() {
-					ui.Text(c, m.NoHosts()).FontWeight(600)
-					ui.Text(c, m.NoHostsHint()).FontSize(theme.Footnote).TextColor(tok.TextMuted)
-				})
-			}
-			if len(favs) > 0 {
-				ui.SidebarSection(c.Key("s:fav"), m.Favorites(), a.section("fav"), func() {
-					for _, h := range favs {
-						a.hostItem(c, m, h, "fav:")
-					}
-				})
-			}
-			gap := true
-			for _, g := range groups {
-				if assets.GroupParent(g) == "" {
-					a.groupTree(c, m, tok, g, groups, byGroup, profiles, gap)
-					gap = false
-				}
-			}
-			if hs := byGroup[""]; len(hs) > 0 {
-				title := m.Ungrouped()
-				if len(groups) == 0 {
-					title = m.Hosts()
-				}
-				sec := ui.SidebarSection(c.Key("s:none"), title, a.section("none"), func() {
-					for _, h := range hs {
-						a.hostItem(c, m, h, "")
-					}
-				})
-				a.ungroupedDrops(c, m, sec, tok)
-			}
-			a.forwardsSection(c, m, tok)
-		}).Grow(1).FillWidth()
-		if a.hasBackground() {
-			// The sidebar region already owns its image tint; MyGo's
-			// sidebar scroll must not cover it with Theme.Surface.
-			sb.Background(ui.Transparent)
+		a.sidebarModeSwitch(c, m, tok)
+		if a.sideMode == sideSSH {
+			a.sidebarHostTools(c, m, tok)
+			a.sidebarHostsList(c, m, tok)
+		} else {
+			a.sidebarLocalTools(c, m, tok)
+			a.sidebarLocalList(c, m, tok)
 		}
 
 		// The foot of the sidebar: host count and live SSH connections.
 		ui.Box(c).Height(1).Shrink(0).FillWidth().Background(tok.Line)
 		ui.Row(c.Key("sbfoot")).Height(statusBarHeight).Shrink(0).Padding(0, 6, 0, 12).Gap(theme.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, m.HostCount(a.store.Len())).FontSize(theme.Caption).TextColor(tok.TextMuted).SingleLine().Shrink(1)
+			count := m.HostCount(a.store.Len())
+			if a.sideMode == sideLocal {
+				count = m.LocalTerminalCount(len(a.settings.Profiles))
+			}
+			ui.Text(c, count).FontSize(theme.Caption).TextColor(tok.TextMuted).SingleLine().Shrink(1)
 			ui.Spacer(c)
 			n := a.connectedCount()
 			color := tok.TextMuted
@@ -161,6 +84,186 @@ func (a *App) sidebarView(c *ui.Context, m locales.Messages, tok theme.Tokens) {
 			}
 		})
 	})
+}
+
+// sidebarModeSwitch chooses the sidebar's view: local terminals first, the
+// hosts (SSH, RDP, SFTP) as the secondary choice.
+func (a *App) sidebarModeSwitch(c *ui.Context, m locales.Messages, tok theme.Tokens) {
+	ui.Row(c.Key("sbmode")).Padding(8, 8, 4, 8).Children(func() {
+		idx := int(a.sideMode)
+		labels := []string{m.LocalTerminals(), m.SidebarSSH()}
+		seg := segmentedControl(c, &idx, false, labels, theme.Space(3), func(i int, col ui.Color) {
+			ic := icons.LocalShell
+			if i == 1 {
+				ic = icons.Host
+			}
+			ui.Row(c).Gap(theme.Space(1)).AlignItems(ui.Center).Children(func() {
+				ui.Icon(c, ic.SVG).Size(14, 14).TextColor(col)
+				ui.Text(c, labels[i]).FontSize(theme.Footnote).FontWeight(500).TextColor(col).SingleLine()
+			})
+		})
+		seg.Grow(1).FillWidth()
+		if idx != int(a.sideMode) {
+			a.sideMode = sidebarMode(idx)
+			a.invalidate()
+		}
+	})
+}
+
+// sidebarHostTools is the hosts' toolbar: choosing several, search,
+// measuring latency, folding the groups and adding hosts, groups or local
+// terminals.
+func (a *App) sidebarHostTools(c *ui.Context, m locales.Messages, tok theme.Tokens) {
+	ui.Row(c.Key("sbtools")).Padding(8, 8, 6, 8).Gap(4).AlignItems(ui.Center).Children(func() {
+		// as high as the field, so that the row keeps its size
+		ui.Box(c).Size(0, 30).Shrink(0)
+		switch {
+		case a.multi.on:
+			a.multiSelectBar(c, m, tok)
+			return
+		case a.searchOpen || a.search != "":
+			a.searchBox(c, m, tok, m.SearchHosts())
+			return
+		}
+		if (IconButton{Icon: icons.MultiSelect, Label: m.MultiSelect(), Disabled: a.store.Len()+len(a.store.Groups()) == 0}).Clicked(c, "multi") {
+			a.OpenMultiSelect()
+		}
+		search := IconButton{Icon: icons.Search, Label: m.SearchHosts()}.Show(c, "search")
+		if a.searchFocus {
+			search.Focus()
+			a.searchFocus = false
+		}
+		if search.Clicked() {
+			a.OpenSearch()
+		}
+		ui.Spacer(c)
+		if (IconButton{Icon: icons.TestLatency, Label: m.TestLatency(), Disabled: a.store.Len() == 0 || a.pinging()}).Clicked(c, "ping") {
+			a.PingAll()
+		}
+		a.sidebarSectionsButton(c, m)
+		a.menuButton(c, "newhost", IconButton{Icon: icons.Add, Label: m.AddMenu()}, func() []menuEntry {
+			return a.addEntries(m)
+		})
+	})
+}
+
+// sidebarLocalTools is the local terminals' toolbar: search and adding a
+// local terminal or a project group.
+func (a *App) sidebarLocalTools(c *ui.Context, m locales.Messages, tok theme.Tokens) {
+	ui.Row(c.Key("sbtools")).Padding(8, 8, 6, 8).Gap(4).AlignItems(ui.Center).Children(func() {
+		ui.Box(c).Size(0, 30).Shrink(0)
+		if a.searchOpen || a.search != "" {
+			a.searchBox(c, m, tok, m.SearchLocalTerminals())
+			return
+		}
+		search := IconButton{Icon: icons.Search, Label: m.SearchLocalTerminals()}.Show(c, "lsearch")
+		if a.searchFocus {
+			search.Focus()
+			a.searchFocus = false
+		}
+		if search.Clicked() {
+			a.OpenSearch()
+		}
+		ui.Spacer(c)
+		a.sidebarSectionsButton(c, m)
+		a.menuButton(c, "newlocal", IconButton{Icon: icons.Add, Label: m.AddMenu()}, func() []menuEntry {
+			return a.localSidebarAddEntries(m)
+		})
+	})
+}
+
+// localSidebarAddEntries are the local view's "+": a new local terminal,
+// a shell on this computer, and a new project group.
+func (a *App) localSidebarAddEntries(m locales.Messages) []menuEntry {
+	return []menuEntry{
+		{Icon: icons.LocalShell, Label: m.NewLocalTerminal(), Do: func() { a.openProfileForm(nil, "") }},
+		a.localEntry(m),
+		menuSep,
+		{Icon: icons.NewFolder, Label: m.NewGroup(), Do: func() { a.openGroupForm("", "") }},
+	}
+}
+
+// sidebarLocalList shows the local terminals, grouped by project: the
+// project groups first, then the local terminals without a group.
+func (a *App) sidebarLocalList(c *ui.Context, m locales.Messages, tok theme.Tokens) {
+	profiles := a.sidebarProfiles(a.search)
+	groups := a.localSidebarGroups(profiles, a.search)
+	sb := ui.Sidebar(c.Key("localterms"), &a.selected, func() {
+		if len(groups) == 0 && len(profiles[""]) == 0 {
+			ui.Column(c).Padding(16).Gap(6).Children(func() {
+				ui.Text(c, m.NoLocalTerminals()).FontWeight(600)
+				ui.Text(c, m.NoLocalTerminalsHint()).FontSize(theme.Footnote).TextColor(tok.TextMuted)
+			})
+			return
+		}
+		for _, g := range groups {
+			if assets.GroupParent(g) == "" {
+				a.localGroupTree(c, m, tok, g, groups, profiles, false)
+			}
+		}
+		if ps := profiles[""]; len(ps) > 0 {
+			title := m.Ungrouped()
+			if len(groups) == 0 {
+				title = m.LocalTerminals()
+			}
+			sec := ui.SidebarSection(c.Key("s:local"), title, a.section("local"), func() {
+				for _, p := range ps {
+					a.profileItem(c, m, p, "")
+				}
+			})
+			a.ungroupedDrops(c, m, sec, tok)
+		}
+	}).Grow(1).FillWidth()
+	if a.hasBackground() {
+		// The sidebar region already owns its image tint; MyGo's
+		// sidebar scroll must not cover it with Theme.Surface.
+		sb.Background(ui.Transparent)
+	}
+}
+
+// sidebarHostsList shows the hosts grouped by project.
+func (a *App) sidebarHostsList(c *ui.Context, m locales.Messages, tok theme.Tokens) {
+	favs, groups, byGroup := a.sideHosts.get(a.store, a.search)
+	sb := ui.Sidebar(c.Key("hosts"), &a.selected, func() {
+		if a.store.Len() == 0 && len(a.store.Groups()) == 0 && a.search == "" {
+			ui.Column(c).Padding(16).Gap(6).Children(func() {
+				ui.Text(c, m.NoHosts()).FontWeight(600)
+				ui.Text(c, m.NoHostsHint()).FontSize(theme.Footnote).TextColor(tok.TextMuted)
+			})
+		}
+		if len(favs) > 0 {
+			ui.SidebarSection(c.Key("s:fav"), m.Favorites(), a.section("fav"), func() {
+				for _, h := range favs {
+					a.hostItem(c, m, h, "fav:")
+				}
+			})
+		}
+		gap := len(favs) > 0
+		for _, g := range groups {
+			if assets.GroupParent(g) == "" {
+				a.groupTree(c, m, tok, g, groups, byGroup, nil, gap)
+				gap = false
+			}
+		}
+		if hs := byGroup[""]; len(hs) > 0 {
+			title := m.Ungrouped()
+			if len(groups) == 0 {
+				title = m.Hosts()
+			}
+			sec := ui.SidebarSection(c.Key("s:none"), title, a.section("none"), func() {
+				for _, h := range hs {
+					a.hostItem(c, m, h, "")
+				}
+			})
+			a.ungroupedDrops(c, m, sec, tok)
+		}
+		a.forwardsSection(c, m, tok)
+	}).Grow(1).FillWidth()
+	if a.hasBackground() {
+		// The sidebar region already owns its image tint; MyGo's
+		// sidebar scroll must not cover it with Theme.Surface.
+		sb.Background(ui.Transparent)
+	}
 }
 
 // connectedCount counts shared SSH clients once, excluding local shells,
@@ -191,6 +294,9 @@ func (a *App) ungroupedDrops(c *ui.Context, m locales.Messages, sec ui.Element, 
 			return ok && h.Group != ""
 		case dragGroup:
 			return a.search == "" && assets.GroupParent(d.Name) != ""
+		case dragProfile:
+			p, ok := a.settings.ProfileByID(d.ID)
+			return ok && p.Group != ""
 		}
 		return false
 	}
@@ -204,6 +310,8 @@ func (a *App) ungroupedDrops(c *ui.Context, m locales.Messages, sec ui.Element, 
 			if err == nil {
 				a.moveSections(d.Name, assets.GroupLeaf(d.Name))
 			}
+		case dragProfile:
+			err = a.SetProfileGroup(d.ID, "")
 		}
 		if err != nil {
 			c.AddToast(ui.Toast{Title: groupMoveError(m, err), Type: "error"})
@@ -220,16 +328,16 @@ func (a *App) ungroupedDrops(c *ui.Context, m locales.Messages, sec ui.Element, 
 // SearchField draws its clear button's cross in the theme's background,
 // which the sidebar's clear material makes invisible: hence a field of
 // the app's own.
-func (a *App) searchBox(c *ui.Context, m locales.Messages, tok theme.Tokens) {
+func (a *App) searchBox(c *ui.Context, m locales.Messages, tok theme.Tokens, label string) {
 	row := ui.Row(c.Key("hostsearch")).Grow(1).Shrink(1).MinWidth(0).Height(30).Padding(0, 3, 0, 10).Gap(6).AlignItems(ui.Center).
 		Radius(theme.RadiusControl).Background(tok.Fill)
 	row.Children(func() {
-		in := ui.TextInputBase(c.Key("q"), &a.search).Placeholder(m.SearchHosts()).Label(m.SearchHosts()).Grow(1).Shrink(1).MinWidth(0)
+		in := ui.TextInputBase(c.Key("q"), &a.search).Placeholder(label).Label(label).Grow(1).Shrink(1).MinWidth(0)
 		if a.searchFocus {
 			in.Focus()
 			a.searchFocus = false
 		}
-		if (IconButton{Icon: icons.Search, Label: m.SearchHosts(), Size: Small}).Clicked(c, "find") {
+		if (IconButton{Icon: icons.Search, Label: label, Size: Small}).Clicked(c, "find") {
 			a.searchFocus = true
 		}
 		if (IconButton{Icon: icons.Close, Label: m.CloseSearch(), Size: Small}).Clicked(c, "close") || in.Shortcut(0, ui.KeyEscape) {
