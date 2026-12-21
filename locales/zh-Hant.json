@@ -894,6 +894,7 @@
   "localTerminals": "本地終端機",
   "newLocalTerminal": "新建本地終端機…",
   "newLocalTerminalInGroup": "在此群組中新建本地終端機",
+  "addToGroup": "新增至群組",
   "editLocalTerminal": "編輯本地終端機",
   "localTerminalOpen": "開啟",
   "localTerminalFolder": "資料夾",

@@ -894,6 +894,7 @@
   "localTerminals": "本地终端",
   "newLocalTerminal": "新建本地终端…",
   "newLocalTerminalInGroup": "在此分组中新建本地终端",
+  "addToGroup": "添加到分组",
   "editLocalTerminal": "编辑本地终端",
   "localTerminalOpen": "打开",
   "localTerminalFolder": "文件夹",

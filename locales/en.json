@@ -894,6 +894,7 @@
   "localTerminals": "Local terminals",
   "newLocalTerminal": "New local terminal…",
   "newLocalTerminalInGroup": "New local terminal in this group",
+  "addToGroup": "Add to group",
   "editLocalTerminal": "Edit local terminal",
   "localTerminalOpen": "Open",
   "localTerminalFolder": "Folder",

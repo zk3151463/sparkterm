@@ -894,6 +894,7 @@
   "localTerminals": "로컬 터미널",
   "newLocalTerminal": "새 로컬 터미널…",
   "newLocalTerminalInGroup": "이 그룹에 새 로컬 터미널 추가",
+  "addToGroup": "그룹에 추가",
   "editLocalTerminal": "로컬 터미널 편집",
   "localTerminalOpen": "열기",
   "localTerminalFolder": "폴더",

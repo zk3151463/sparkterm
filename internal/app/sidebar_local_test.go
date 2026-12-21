@@ -28,9 +28,13 @@ func TestSidebarLocalTerminalsFirst(t *testing.T) {
 	if loc.Y > prod.Y || loc.Y > loose.Y {
 		t.Errorf("local terminals at %v, not first: Prod %v, loose %v", loc, prod, loose)
 	}
-	// The only new-local-terminal row is inside the group, below its header.
-	if row, ok := tt.Find("New local terminal…"); !ok || row.Y < prod.Y {
-		t.Errorf("a new local terminal row is pinned at the top: %v, Prod at %v", row, prod)
+	// No new-local-terminal row is pinned at the top; creation lives in
+	// the group's "+" popup.
+	if tt.HasText("New local terminal…") {
+		t.Errorf("a new local terminal row is pinned in the sidebar: %q", tt.Texts())
+	}
+	if !tt.HasText("Add to group") {
+		t.Errorf("no add button beside the group name: %q", tt.Texts())
 	}
 	// Within a project group, its local terminal comes before its hosts.
 	if app.Y > web.Y {
@@ -142,23 +146,40 @@ func TestProfileFormCreatesInGroup(t *testing.T) {
 	}
 }
 
-// TestSidebarGroupCreatesLocalTerminal: inside an open project group a
-// clickable row creates a local terminal in that group.
-func TestSidebarGroupCreatesLocalTerminal(t *testing.T) {
+// TestSidebarGroupAddMenu: the "+" beside a group's name opens a popup
+// that creates either a local terminal or an SSH host in the group, with
+// the local terminal first, and the group stays open.
+func TestSidebarGroupAddMenu(t *testing.T) {
 	a, tt := newTestApp(t)
 	addGroupedHost(t, a, "web", "Prod")
 	tt.Frame()
-	prod := mustFind(t, tt, "Prod")
-	row := mustFind(t, tt, "New local terminal…")
-	if row.Y < prod.Y {
-		t.Fatalf("new local terminal row at %v, not inside the group at %v", row, prod)
+	mustClick(t, tt, "Add to group")
+	tt.Frame()
+	lt := mustFind(t, tt, "New local terminal in this group")
+	host := mustFind(t, tt, "New host in this group")
+	if lt.Y >= host.Y {
+		t.Errorf("group add menu order: local terminal %v, host %v", lt, host)
 	}
-	mustClick(t, tt, "New local terminal…")
+	if !tt.HasText("web") {
+		t.Errorf("opening the group add menu collapsed the group: %q", tt.Texts())
+	}
+	mustClick(t, tt, "New local terminal in this group")
 	tt.Frame()
 	if a.profile == nil || a.profile.group != "Prod" {
-		t.Fatalf("row opened %+v", a.profile)
+		t.Fatalf("local terminal entry opened %+v", a.profile)
 	}
 	if len(a.conns) != 0 {
-		t.Fatalf("row spawned a terminal: %d panes", len(a.conns))
+		t.Fatalf("local terminal entry spawned a terminal: %d panes", len(a.conns))
+	}
+
+	// The host entry opens the editor with the group prefilled.
+	a.profile = nil
+	tt.Frame()
+	mustClick(t, tt, "Add to group")
+	tt.Frame()
+	mustClick(t, tt, "New host in this group")
+	tt.Frame()
+	if !a.editing || a.form == nil || a.form.group != "Prod" {
+		t.Fatalf("host entry: editing %v form %+v", a.editing, a.form)
 	}
 }

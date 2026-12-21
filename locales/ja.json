@@ -894,6 +894,7 @@
   "localTerminals": "ローカルターミナル",
   "newLocalTerminal": "新しいローカルターミナル…",
   "newLocalTerminalInGroup": "このグループにローカルターミナルを追加",
+  "addToGroup": "グループに追加",
   "editLocalTerminal": "ローカルターミナルを編集",
   "localTerminalOpen": "開く",
   "localTerminalFolder": "フォルダー",

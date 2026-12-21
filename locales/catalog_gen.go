@@ -9055,6 +9055,16 @@ func (msgs Messages) NewLocalTerminalInGroup() string {
 	return Catalog.Format(msgs.locale, "newLocalTerminalInGroup", nil)
 }
 
+// AddToGroup says "Add to group"
+// in the language the app shows.
+func AddToGroup() string { return In(i18n.Locale()).AddToGroup() }
+
+// AddToGroup says "Add to group"
+// in the language of msgs.
+func (msgs Messages) AddToGroup() string {
+	return Catalog.Format(msgs.locale, "addToGroup", nil)
+}
+
 // EditLocalTerminal says "Edit local terminal"
 // in the language the app shows.
 func EditLocalTerminal() string { return In(i18n.Locale()).EditLocalTerminal() }
