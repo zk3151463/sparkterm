@@ -727,6 +727,13 @@ type App struct {
 	groupHold     focusHold
 	groupDeleting bool
 	groupDelete   string
+	// profile is the local terminal profile sheet open (new or edit),
+	// profileDeleting asks before deleting profileDelete
+	profile         *profileForm
+	profiling       bool
+	profileHold     focusHold
+	profileDeleting bool
+	profileDelete   string
 	// renaming is the tab rename sheet open, tabRename its tab and name
 	tabRename     *tabRenameForm
 	renaming      bool

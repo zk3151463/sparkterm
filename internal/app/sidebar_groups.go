@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/manke/sparkterm/internal/assets"
 	"github.com/manke/sparkterm/internal/icons"
+	"github.com/manke/sparkterm/internal/settings"
 	"github.com/manke/sparkterm/internal/theme"
 	"github.com/manke/sparkterm/locales"
 )
@@ -20,10 +21,11 @@ const groupRowHeight = 32
 var groupIndent = 14 + theme.Space(4)
 
 // groupTree is a group of the sidebar, as a folder: its header (an arrow,
-// its icon, the folder unless it has its own, its name and how many hosts it holds, its subgroups'
-// included), then while it is open its subgroups and hosts, which a guide
+// its icon, the folder unless it has its own, its name and how many hosts
+// and local terminals it holds, its subgroups' included), then while it
+// is open its subgroups, its local terminals and its hosts, which a guide
 // on the left joins to it. gap sets it apart from a section above.
-func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g string, groups []string, byGroup map[string][]assets.Host, gap bool) {
+func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g string, groups []string, byGroup map[string][]assets.Host, profiles map[string][]settings.Profile, gap bool) {
 	var subs []string
 	count := 0
 	for _, sub := range groups {
@@ -31,7 +33,7 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 			subs = append(subs, sub)
 		}
 		if assets.InGroupTree(sub, g) {
-			count += len(byGroup[sub])
+			count += len(byGroup[sub]) + len(profiles[sub])
 		}
 	}
 	open := a.section("g:" + g)
@@ -59,13 +61,14 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 			}
 			groupGlyph(c, tok, a.store.GroupLook(g), 16)
 			ui.Text(c, assets.GroupLeaf(g)).Grow(1).Shrink(1).MinWidth(0).SingleLine()
-			ui.Text(c, strconv.Itoa(count)).FontSize(theme.Footnote).TextColor(tok.TextMuted).Shrink(0).Label(m.HostCount(count))
+			ui.Text(c, strconv.Itoa(count)).FontSize(theme.Footnote).TextColor(tok.TextMuted).Shrink(0).Label(m.GroupItemCount(count))
 		})
 		if !*open {
 			return
 		}
 		hosts := byGroup[g]
-		n, i := max(len(subs)+len(hosts), 1), 0
+		locals := profiles[g]
+		n, i := max(len(subs)+len(locals)+len(hosts), 1), 0
 		branch := func(key string, fn func()) {
 			i++
 			first, last := i == 1, i == n
@@ -73,12 +76,16 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 				DrawOver(func(p *ui.Painter, r ui.Rect) { groupGuide(p, r, tok, first, last) }).Children(fn)
 		}
 		for _, sub := range subs {
-			branch("b:g:"+sub, func() { a.groupTree(c, m, tok, sub, groups, byGroup, false) })
+			branch("b:g:"+sub, func() { a.groupTree(c, m, tok, sub, groups, byGroup, profiles, false) })
+		}
+		// Local terminals of a project come before its hosts.
+		for _, p := range locals {
+			branch("b:p:"+p.ID, func() { a.profileItem(c, m, p, "") })
 		}
 		for _, h := range hosts {
 			branch("b:h:"+h.ID, func() { a.hostItem(c, m, h, "") })
 		}
-		if len(subs)+len(hosts) == 0 {
+		if len(subs)+len(locals)+len(hosts) == 0 {
 			branch("b:empty", func() {
 				ui.Text(c, m.EmptyGroup()).FontSize(theme.Caption).TextColor(tok.TextMuted).Padding(theme.Space(2))
 			})
@@ -114,6 +121,7 @@ func groupGuide(p *ui.Painter, r ui.Rect, tok theme.Tokens, first, last bool) {
 func (a *App) groupMenu(c *ui.Context, m locales.Messages, tok theme.Tokens, sec ui.Element, g string) {
 	a.contextMenu(sec, func() []menuEntry {
 		return []menuEntry{
+			{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }},
 			{Icon: icons.Add, Label: m.NewHostInGroup(), Do: func() {
 				a.openEditor(nil)
 				a.form.group = g
@@ -129,10 +137,12 @@ func (a *App) groupMenu(c *ui.Context, m locales.Messages, tok theme.Tokens, sec
 
 // Separate value types keep hosts moving into groups and groups reordering.
 type dragGroup struct{ Name string }
+type dragProfile struct{ ID string }
 type sidebarDrop interface{ sidebarDrop() }
 
-func (dragHost) sidebarDrop()  {}
-func (dragGroup) sidebarDrop() {}
+func (dragHost) sidebarDrop()    {}
+func (dragGroup) sidebarDrop()   {}
+func (dragProfile) sidebarDrop() {}
 
 // groupDrop is where a group dropped on another's section goes: into
 // that group, or beside it, before or after.
@@ -221,6 +231,10 @@ func (a *App) groupDragDrop(c *ui.Context, m locales.Messages, tok theme.Tokens,
 			if h, ok := a.store.Get(d.ID); ok && h.Group != g {
 				sec.Background(tok.Accent.Alpha(0.08))
 			}
+		case dragProfile:
+			if p, ok := a.settings.ProfileByID(d.ID); ok && p.Group != g {
+				sec.Background(tok.Accent.Alpha(0.08))
+			}
 		}
 	}
 	if v, ok := ui.Drop[sidebarDrop](sec); ok {
@@ -233,6 +247,10 @@ func (a *App) groupDragDrop(c *ui.Context, m locales.Messages, tok theme.Tokens,
 		case dragHost:
 			if h, ok := a.store.Get(d.ID); ok && h.Group != g {
 				err = a.store.SetGroup(d.ID, g)
+			}
+		case dragProfile:
+			if p, ok := a.settings.ProfileByID(d.ID); ok && p.Group != g {
+				err = a.SetProfileGroup(d.ID, g)
 			}
 		}
 		if err != nil {

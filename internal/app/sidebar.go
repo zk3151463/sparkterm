@@ -27,6 +27,7 @@ func (a *App) addEntries(m locales.Messages) []menuEntry {
 		a.bound(actQuickConnect, menuEntry{Icon: icons.Quick, Label: m.QuickConnectMenu(), Do: a.OpenQuickConnect}),
 		{Icon: icons.Forward, Label: m.NewForwardMenu(), Disabled: a.store.Len() == 0, Do: func() { a.openFwdForm(m, nil, a.selectedHost()) }},
 		a.localEntry(m),
+		{Icon: icons.LocalShell, Label: m.NewLocalTerminal(), Do: func() { a.openProfileForm(nil, "") }},
 		menuSep,
 		{Icon: icons.Import, Label: m.ImportSSHConfigMenu(), Do: func() { a.OpenImport(m, "") }},
 	}
@@ -86,48 +87,59 @@ func (a *App) sidebarView(c *ui.Context, m locales.Messages, tok theme.Tokens) {
 				return a.addEntries(m)
 			})
 		})
-		if a.store.Len() == 0 && len(a.store.Groups()) == 0 {
-			ui.Column(c).Padding(16).Gap(6).Children(func() {
-				ui.Text(c, m.NoHosts()).FontWeight(600)
-				ui.Text(c, m.NoHostsHint()).FontSize(theme.Footnote).TextColor(tok.TextMuted)
-			})
-			ui.Spacer(c)
-		} else {
-			favs, groups, byGroup := a.sideHosts.get(a.store, a.search)
-			sb := ui.Sidebar(c.Key("hosts"), &a.selected, func() {
-				if len(favs) > 0 {
-					ui.SidebarSection(c.Key("s:fav"), m.Favorites(), a.section("fav"), func() {
-						for _, h := range favs {
-							a.hostItem(c, m, h, "fav:")
-						}
-					})
-				}
-				gap := len(favs) > 0
-				for _, g := range groups {
-					if assets.GroupParent(g) == "" {
-						a.groupTree(c, m, tok, g, groups, byGroup, gap)
-						gap = false
-					}
-				}
-				if hs := byGroup[""]; len(hs) > 0 {
-					title := m.Ungrouped()
-					if len(groups) == 0 {
-						title = m.Hosts()
-					}
-					sec := ui.SidebarSection(c.Key("s:none"), title, a.section("none"), func() {
-						for _, h := range hs {
-							a.hostItem(c, m, h, "")
-						}
-					})
-					a.ungroupedDrops(c, m, sec, tok)
-				}
-				a.forwardsSection(c, m, tok)
-			}).Grow(1).FillWidth()
-			if a.hasBackground() {
-				// The sidebar region already owns its image tint; MyGo's
-				// sidebar scroll must not cover it with Theme.Surface.
-				sb.Background(ui.Transparent)
+		favs, groups, byGroup := a.sideHosts.get(a.store, a.search)
+		profiles := a.sidebarProfiles(a.search)
+		groups = mergeProfileGroups(groups, profiles)
+		sb := ui.Sidebar(c.Key("hosts"), &a.selected, func() {
+			var localOpen *bool
+			if len(a.settings.Profiles) > 0 {
+				localOpen = a.section("local")
 			}
+			local := ui.SidebarSection(c.Key("s:local"), m.LocalTerminals(), localOpen, func() {
+				a.localTerminalItem(c, m)
+				for _, p := range profiles[""] {
+					a.profileItem(c, m, p, "")
+				}
+			})
+			a.localSectionMenu(c, m, tok, local)
+			if a.store.Len() == 0 && len(a.store.Groups()) == 0 && a.search == "" {
+				ui.Column(c).Padding(16).Gap(6).Children(func() {
+					ui.Text(c, m.NoHosts()).FontWeight(600)
+					ui.Text(c, m.NoHostsHint()).FontSize(theme.Footnote).TextColor(tok.TextMuted)
+				})
+			}
+			if len(favs) > 0 {
+				ui.SidebarSection(c.Key("s:fav"), m.Favorites(), a.section("fav"), func() {
+					for _, h := range favs {
+						a.hostItem(c, m, h, "fav:")
+					}
+				})
+			}
+			gap := true
+			for _, g := range groups {
+				if assets.GroupParent(g) == "" {
+					a.groupTree(c, m, tok, g, groups, byGroup, profiles, gap)
+					gap = false
+				}
+			}
+			if hs := byGroup[""]; len(hs) > 0 {
+				title := m.Ungrouped()
+				if len(groups) == 0 {
+					title = m.Hosts()
+				}
+				sec := ui.SidebarSection(c.Key("s:none"), title, a.section("none"), func() {
+					for _, h := range hs {
+						a.hostItem(c, m, h, "")
+					}
+				})
+				a.ungroupedDrops(c, m, sec, tok)
+			}
+			a.forwardsSection(c, m, tok)
+		}).Grow(1).FillWidth()
+		if a.hasBackground() {
+			// The sidebar region already owns its image tint; MyGo's
+			// sidebar scroll must not cover it with Theme.Surface.
+			sb.Background(ui.Transparent)
 		}
 
 		// The foot of the sidebar: host count and live SSH connections.

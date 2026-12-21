@@ -14,6 +14,7 @@ import (
 // every installed shell, the saved profiles, and the AI assistant.
 func (a *App) localEntries(m locales.Messages) []menuEntry {
 	out := []menuEntry{a.localEntry(m)}
+	out = append(out, menuEntry{Icon: icons.LocalShell, Label: m.NewLocalTerminal(), Do: func() { a.openProfileForm(nil, "") }})
 	for _, sh := range a.shells {
 		if sh.ID == a.shell(localID).ID {
 			continue

@@ -12,6 +12,9 @@ type Profile struct {
 	ID string `json:"id"`
 	// Name is how the profile is shown.
 	Name string `json:"name"`
+	// Group is the sidebar group (project) the local terminal belongs to;
+	// "" is ungrouped.
+	Group string `json:"group,omitempty"`
 	// Shell is the ID of the shell (session.Shell); "" is the default one.
 	Shell string `json:"shell,omitempty"`
 	// Dir is the folder the shell starts in; "" is the user's home.
@@ -47,6 +50,7 @@ func (p Profile) Normalize() (Profile, error) {
 		return p, errors.New("settings: the profile name is too long")
 	}
 	p.Shell = strings.TrimSpace(p.Shell)
+	p.Group = cleanGroup(p.Group)
 	p.Dir = strings.TrimSpace(p.Dir)
 	p.Run = strings.TrimRight(p.Run, "\r\n")
 	if len(p.Run) > maxProfileRun {
@@ -74,6 +78,16 @@ func (p Profile) Normalize() (Profile, error) {
 	}
 	p.Env = env
 	return p, nil
+}
+
+// cleanGroup trims a group path and the names in it, as assets.CleanGroup
+// does for hosts.
+func cleanGroup(g string) string {
+	parts := strings.Split(strings.TrimSpace(g), "/")
+	for i, p := range parts {
+		parts[i] = strings.TrimSpace(p)
+	}
+	return strings.Join(parts, "/")
 }
 
 // ProfileByID returns the profile of id, and whether there is one.

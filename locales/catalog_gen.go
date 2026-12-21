@@ -1957,6 +1957,16 @@ func (msgs Messages) HostCount(count int) string {
 	return Catalog.Format(msgs.locale, "hostCount", map[string]any{"count": count})
 }
 
+// GroupItemCount says "{count, plural, one {# item} other {# items}}"
+// in the language the app shows.
+func GroupItemCount(count int) string { return In(i18n.Locale()).GroupItemCount(count) }
+
+// GroupItemCount says "{count, plural, one {# item} other {# items}}"
+// in the language of msgs.
+func (msgs Messages) GroupItemCount(count int) string {
+	return Catalog.Format(msgs.locale, "groupItemCount", map[string]any{"count": count})
+}
+
 // Theme says "Theme"
 // in the language the app shows.
 func Theme() string { return In(i18n.Locale()).Theme() }
@@ -9013,6 +9023,118 @@ func LocalTerminalDirFailed(path string) string {
 // in the language of msgs.
 func (msgs Messages) LocalTerminalDirFailed(path string) string {
 	return Catalog.Format(msgs.locale, "localTerminalDirFailed", map[string]any{"path": path})
+}
+
+// LocalTerminals says "Local terminals"
+// in the language the app shows.
+func LocalTerminals() string { return In(i18n.Locale()).LocalTerminals() }
+
+// LocalTerminals says "Local terminals"
+// in the language of msgs.
+func (msgs Messages) LocalTerminals() string {
+	return Catalog.Format(msgs.locale, "localTerminals", nil)
+}
+
+// NewLocalTerminal says "New local terminal…"
+// in the language the app shows.
+func NewLocalTerminal() string { return In(i18n.Locale()).NewLocalTerminal() }
+
+// NewLocalTerminal says "New local terminal…"
+// in the language of msgs.
+func (msgs Messages) NewLocalTerminal() string {
+	return Catalog.Format(msgs.locale, "newLocalTerminal", nil)
+}
+
+// NewLocalTerminalInGroup says "New local terminal in this group"
+// in the language the app shows.
+func NewLocalTerminalInGroup() string { return In(i18n.Locale()).NewLocalTerminalInGroup() }
+
+// NewLocalTerminalInGroup says "New local terminal in this group"
+// in the language of msgs.
+func (msgs Messages) NewLocalTerminalInGroup() string {
+	return Catalog.Format(msgs.locale, "newLocalTerminalInGroup", nil)
+}
+
+// EditLocalTerminal says "Edit local terminal"
+// in the language the app shows.
+func EditLocalTerminal() string { return In(i18n.Locale()).EditLocalTerminal() }
+
+// EditLocalTerminal says "Edit local terminal"
+// in the language of msgs.
+func (msgs Messages) EditLocalTerminal() string {
+	return Catalog.Format(msgs.locale, "editLocalTerminal", nil)
+}
+
+// LocalTerminalOpen says "Open"
+// in the language the app shows.
+func LocalTerminalOpen() string { return In(i18n.Locale()).LocalTerminalOpen() }
+
+// LocalTerminalOpen says "Open"
+// in the language of msgs.
+func (msgs Messages) LocalTerminalOpen() string {
+	return Catalog.Format(msgs.locale, "localTerminalOpen", nil)
+}
+
+// LocalTerminalFolder says "Folder"
+// in the language the app shows.
+func LocalTerminalFolder() string { return In(i18n.Locale()).LocalTerminalFolder() }
+
+// LocalTerminalFolder says "Folder"
+// in the language of msgs.
+func (msgs Messages) LocalTerminalFolder() string {
+	return Catalog.Format(msgs.locale, "localTerminalFolder", nil)
+}
+
+// LocalTerminalShell says "Shell"
+// in the language the app shows.
+func LocalTerminalShell() string { return In(i18n.Locale()).LocalTerminalShell() }
+
+// LocalTerminalShell says "Shell"
+// in the language of msgs.
+func (msgs Messages) LocalTerminalShell() string {
+	return Catalog.Format(msgs.locale, "localTerminalShell", nil)
+}
+
+// LocalTerminalRun says "Command"
+// in the language the app shows.
+func LocalTerminalRun() string { return In(i18n.Locale()).LocalTerminalRun() }
+
+// LocalTerminalRun says "Command"
+// in the language of msgs.
+func (msgs Messages) LocalTerminalRun() string {
+	return Catalog.Format(msgs.locale, "localTerminalRun", nil)
+}
+
+// LocalTerminalRunHint says "Optional command typed once the shell starts"
+// in the language the app shows.
+func LocalTerminalRunHint() string { return In(i18n.Locale()).LocalTerminalRunHint() }
+
+// LocalTerminalRunHint says "Optional command typed once the shell starts"
+// in the language of msgs.
+func (msgs Messages) LocalTerminalRunHint() string {
+	return Catalog.Format(msgs.locale, "localTerminalRunHint", nil)
+}
+
+// LocalTerminalNameRequired says "A local terminal needs a name."
+// in the language the app shows.
+func LocalTerminalNameRequired() string { return In(i18n.Locale()).LocalTerminalNameRequired() }
+
+// LocalTerminalNameRequired says "A local terminal needs a name."
+// in the language of msgs.
+func (msgs Messages) LocalTerminalNameRequired() string {
+	return Catalog.Format(msgs.locale, "localTerminalNameRequired", nil)
+}
+
+// DeleteLocalTerminalConfirm says "Delete the local terminal {name}?"
+// in the language the app shows.
+func DeleteLocalTerminalConfirm(name string) string {
+	return In(i18n.Locale()).DeleteLocalTerminalConfirm(name)
+}
+
+// DeleteLocalTerminalConfirm says "Delete the local terminal {name}?"
+// in the language of msgs.
+func (msgs Messages) DeleteLocalTerminalConfirm(name string) string {
+	return Catalog.Format(msgs.locale, "deleteLocalTerminalConfirm", map[string]any{"name": name})
 }
 
 // NewGroup says "New group"

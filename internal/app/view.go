@@ -175,6 +175,7 @@ func (a *App) frameView(c *ui.Context, w *winState) {
 	}
 	a.editorView(c, m)
 	a.groupView(c, m)
+	a.profileFormView(c, m)
 	a.multiSelectView(c, m)
 	a.tabRenameView(c, m)
 	a.snippetSheets(c, m)

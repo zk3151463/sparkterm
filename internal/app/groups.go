@@ -24,9 +24,11 @@ type groupForm struct {
 	// folder; emoji is the text typed for its icon
 	icon, color, emoji string
 	// host is moved into the new group once it is made, when the sheet
-	// was opened from its menu
-	host string
-	err  string
+	// was opened from its menu; profile is a local terminal profile moved
+	// in the same way
+	host    string
+	profile string
+	err     string
 }
 
 func (a *App) openGroupForm(old, host string) {
@@ -93,8 +95,18 @@ func (a *App) SaveGroup(m locales.Messages) bool {
 	if f.host != "" {
 		a.store.SetGroup(f.host, name)
 	}
+	if f.profile != "" {
+		if err := a.SetProfileGroup(f.profile, name); err != nil {
+			f.err = m.ErrGeneric(err.Error())
+			return false
+		}
+	}
 	if f.old != "" {
 		a.moveSections(f.old, name)
+		if err := a.renameProfileGroups(f.old, name); err != nil {
+			f.err = m.ErrGeneric(err.Error())
+			return false
+		}
 	}
 	a.group, a.grouping = nil, false
 	return true
@@ -134,6 +146,9 @@ func (a *App) deleteGroup(name string) error {
 	err := a.store.DeleteGroup(name)
 	if err == nil || errors.Is(err, assets.ErrNotFound) {
 		a.pruneGroupSections()
+		if perr := a.clearProfileGroups(name); perr != nil {
+			return perr
+		}
 	}
 	return err
 }

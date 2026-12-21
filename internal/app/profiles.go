@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/manke/sparkterm/internal/assets"
 	"github.com/manke/sparkterm/internal/layout"
 	"github.com/manke/sparkterm/internal/session"
 	"github.com/manke/sparkterm/internal/settings"
@@ -40,6 +41,13 @@ func (a *App) SaveProfile(p settings.Profile) (settings.Profile, error) {
 	}
 	if p.ID == "" {
 		p.ID = newProfileID()
+	}
+	if p.Group != "" {
+		g, err := a.ensureGroup(p.Group)
+		if err != nil {
+			return p, err
+		}
+		p.Group = g
 	}
 	s := a.settings
 	next := append([]settings.Profile(nil), s.Profiles...)
@@ -79,6 +87,124 @@ func (a *App) DeleteProfile(id string) error {
 
 // Profiles are the saved profiles.
 func (a *App) Profiles() []settings.Profile { return a.settings.Profiles }
+
+// ensureGroup returns the group name as the store spells it, making the
+// group when it is not there yet, so that local terminals and hosts share
+// the same project groups.
+func (a *App) ensureGroup(name string) (string, error) {
+	name = assets.CleanGroup(name)
+	if name == "" {
+		return "", nil
+	}
+	for _, g := range a.allGroups() {
+		if strings.EqualFold(g, name) {
+			return g, nil
+		}
+	}
+	if err := a.store.AddGroup(name); err != nil {
+		return "", err
+	}
+	return name, nil
+}
+
+// allGroups are the groups of the sidebar: those of the store, and any a
+// profile names before the store has heard of it.
+func (a *App) allGroups() []string {
+	groups := append([]string(nil), a.store.Groups()...)
+	seen := make(map[string]bool, len(groups))
+	for _, g := range groups {
+		seen[g] = true
+	}
+	var add func(string)
+	add = func(g string) {
+		if g == "" || seen[g] {
+			return
+		}
+		if p := assets.GroupParent(g); p != "" {
+			add(p)
+		}
+		seen[g] = true
+		groups = append(groups, g)
+	}
+	for _, p := range a.settings.Profiles {
+		if p.Group != "" {
+			add(assets.CleanGroup(p.Group))
+		}
+	}
+	return groups
+}
+
+// SetProfileGroup moves a local terminal profile into a group, "" for
+// none, making the group when it is new.
+func (a *App) SetProfileGroup(id, group string) error {
+	p, ok := a.settings.ProfileByID(id)
+	if !ok {
+		return errNoProfile
+	}
+	group = assets.CleanGroup(group)
+	if p.Group == group {
+		return nil
+	}
+	p.Group = group
+	_, err := a.SaveProfile(p)
+	return err
+}
+
+// renameProfileGroups moves profiles with old and its subgroups to name.
+func (a *App) renameProfileGroups(old, name string) error {
+	if old == name {
+		return nil
+	}
+	s := a.settings
+	next := append([]settings.Profile(nil), s.Profiles...)
+	changed := false
+	for i, p := range next {
+		if p.Group != "" && assets.InGroupTree(p.Group, old) {
+			next[i].Group = name + p.Group[len(old):]
+			changed = true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	s.Profiles = next
+	return a.ApplySettings(s)
+}
+
+// clearProfileGroups takes profiles in group and its subgroups out of it,
+// as deleting a group does for its hosts.
+func (a *App) clearProfileGroups(group string) error {
+	s := a.settings
+	next := append([]settings.Profile(nil), s.Profiles...)
+	changed := false
+	for i, p := range next {
+		if p.Group != "" && assets.InGroupTree(p.Group, group) {
+			next[i].Group = ""
+			changed = true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	s.Profiles = next
+	return a.ApplySettings(s)
+}
+
+// profileMatches reports whether p matches the sidebar search q: every
+// word in its name, folder, group or command.
+func profileMatches(p settings.Profile, q string) bool {
+	words := strings.Fields(strings.ToLower(q))
+	if len(words) == 0 {
+		return true
+	}
+	hay := strings.ToLower(strings.Join([]string{p.Name, p.Dir, p.Group, p.Run}, " "))
+	for _, w := range words {
+		if !strings.Contains(hay, w) {
+			return false
+		}
+	}
+	return true
+}
 
 // OpenProfile opens the profile of id: its shell, in its folder, with its
 // environment, in a new tab. Its command is typed once the shell is up.

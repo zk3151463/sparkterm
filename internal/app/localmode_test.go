@@ -108,8 +108,8 @@ func TestLocalOnlyRailPanels(t *testing.T) {
 	}
 }
 
-// TestLocalOnlyNoSidebar: neither the workspace nor the settings keep a
-// left sidebar; settings switch pages in a row above the content.
+// TestLocalOnlyNoSidebar: the local build hides the hosts' sidebar in the
+// workspace, while settings keep the left navigation beside the page.
 func TestLocalOnlyNoSidebar(t *testing.T) {
 	a, tt := localTestApp(t)
 	if !a.sidebarHidden() {
@@ -117,12 +117,12 @@ func TestLocalOnlyNoSidebar(t *testing.T) {
 	}
 	a.openSettings(prefGeneral)
 	tt.Frame()
-	if !a.sidebarHidden() {
-		t.Fatal("the settings page still shows the left sidebar")
+	if a.sidebarHidden() {
+		t.Fatal("the settings page hides the left sidebar")
 	}
 	m := locales.In("en")
 	if _, ok := tt.Find(m.General()); !ok {
-		t.Fatal("settings page tabs are missing without the sidebar")
+		t.Fatal("settings page content is missing")
 	}
 }
 
