@@ -20,8 +20,8 @@ func TestSidebarLocalTerminalsFirst(t *testing.T) {
 	}
 	tt.Frame()
 	loc := mustFind(t, tt, "Local terminals")
-	if _, ok := tt.Find("Local terminal"); !ok {
-		t.Fatalf("no local terminal item: %q", tt.Texts())
+	if _, ok := tt.Find("New local terminal…"); !ok {
+		t.Fatalf("no new local terminal item: %q", tt.Texts())
 	}
 	prod := mustFind(t, tt, "Prod")
 	web := mustFind(t, tt, "web")
@@ -107,5 +107,38 @@ func TestProfileFormCreatesInGroup(t *testing.T) {
 	}
 	if !tt.HasText("front") {
 		t.Fatalf("saved profile not in sidebar: %q", tt.Texts())
+	}
+}
+
+// TestSidebarNewLocalTerminalActions: the top item opens the profile
+// sheet instead of spawning a terminal on one click, and a group's
+// hover add button opens the same sheet in that group.
+func TestSidebarNewLocalTerminalActions(t *testing.T) {
+	a, tt := newTestApp(t)
+	addGroupedHost(t, a, "web", "Prod")
+	tt.Frame()
+	mustClick(t, tt, "New local terminal…")
+	tt.Frame()
+	if a.profile == nil || a.profiling == false {
+		t.Fatalf("top item did not open the sheet: %q", tt.Texts())
+	}
+	if len(a.conns) != 0 {
+		t.Fatalf("top item spawned a terminal: %d panes", len(a.conns))
+	}
+	a.profiling, a.profile = false, nil
+	tt.Frame()
+
+	// Hovering the group header shows its add button, which opens the
+	// sheet in that group without toggling the group.
+	head := mustFind(t, tt, "Prod")
+	tt.Move(head.X+head.W/2, head.Y+head.H/2)
+	tt.Frame()
+	mustClick(t, tt, "New local terminal in this group")
+	tt.Frame()
+	if a.profile == nil || a.profile.group != "Prod" {
+		t.Fatalf("group add opened %+v", a.profile)
+	}
+	if !*a.section("g:Prod") {
+		t.Fatal("clicking the add button collapsed the group")
 	}
 }

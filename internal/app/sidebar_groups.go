@@ -16,6 +16,10 @@ import (
 // of a host there, so that the guide meets either at its middle.
 const groupRowHeight = 32
 
+// groupAddWidth is the room the add-local-terminal button takes at the end
+// of a group's header while the pointer rests on it.
+const groupAddWidth = 24 + 4
+
 // groupIndent is how far in from a group its subgroups and hosts sit: past
 // its arrow and a step past its folder, so that the level shows.
 var groupIndent = 14 + theme.Space(4)
@@ -42,13 +46,15 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 		sec.Margin(theme.Space(3), 0, 0, 0)
 	}
 	sec.Children(func() {
+		addKey := "gnew:" + g
 		head := ui.Row(c.Key("head")).Height(groupRowHeight).Shrink(0).Padding(0, theme.Space(2)).Gap(theme.Space(1.5)).
 			AlignItems(ui.Center).Radius(theme.RadiusControl).Role(ui.RoleTreeItem)
+		hovered := head.Hovered()
+		if hovered {
+			head.Background(tok.Hover).Padding(0, groupAddWidth, 0, theme.Space(2))
+		}
 		if head.Clicked() {
 			*open = !*open
-		}
-		if head.Hovered() {
-			head.Background(tok.Hover)
 		}
 		head.Expanded(*open).Children(func() {
 			arrow := icons.GroupClosed
@@ -62,6 +68,15 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 			groupGlyph(c, tok, a.store.GroupLook(g), 16)
 			ui.Text(c, assets.GroupLeaf(g)).Grow(1).Shrink(1).MinWidth(0).SingleLine()
 			ui.Text(c, strconv.Itoa(count)).FontSize(theme.Footnote).TextColor(tok.TextMuted).Shrink(0).Label(m.GroupItemCount(count))
+			acts := ui.Row(c.Key("acts")).Absolute().Top(0).Bottom(0).Right(4).Gap(2).AlignItems(ui.Center)
+			if !hovered {
+				acts.Invisible()
+			}
+			acts.Children(func() {
+				if (IconButton{Icon: icons.Add, Label: m.NewLocalTerminalInGroup(), Size: Small}).Clicked(c, addKey) {
+					a.openProfileForm(nil, g)
+				}
+			})
 		})
 		if !*open {
 			return

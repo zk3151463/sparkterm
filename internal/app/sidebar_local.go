@@ -12,19 +12,20 @@ import (
 	"github.com/manke/sparkterm/locales"
 )
 
-// localTerminalItem is the first item of the sidebar: a new terminal on
-// this computer, above the saved local terminals and the hosts.
+// localTerminalItem is the first item of the sidebar's local terminals
+// section: it opens the new local terminal sheet rather than starting a
+// shell on a single click, so that a stray click cannot spawn a terminal.
 func (a *App) localTerminalItem(c *ui.Context, m locales.Messages) {
 	tok := currentTokens(c)
-	it := ui.SidebarItem(c.Key("local:default"), "local:default", nil, a.pv(m.LocalTerminal())).Reverse()
+	it := ui.SidebarItem(c.Key("local:new"), "local:new", nil, a.pv(m.NewLocalTerminal())).Reverse()
 	it.Children(func() {
 		ui.Box(c.Key("avatar")).Shrink(0).Size(20, 20).Center().Radius(theme.RadiusSmall).
 			Background(tok.Accent.Alpha(0.14)).Children(func() {
-			ui.Icon(c, icons.LocalShell.SVG).Size(14, 14).TextColor(tok.Accent)
+			ui.Icon(c, icons.Add.SVG).Size(14, 14).TextColor(tok.Accent)
 		})
 	})
 	if it.Clicked() {
-		a.openLocal(m, "", false)
+		a.openProfileForm(nil, "")
 	}
 }
 
