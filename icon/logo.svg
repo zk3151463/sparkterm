@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#45BCFF"/>
+      <stop offset="48%" stop-color="#1984FC"/>
+      <stop offset="100%" stop-color="#0B57CC"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="24%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CDEEFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <path d="M 214 336 L 374 512 L 214 688" fill="none" stroke="#FFFFFF" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 646 330 C 646 448 692 512 818 512 C 692 512 646 576 646 694 C 646 576 600 512 474 512 C 600 512 646 448 646 330 Z" fill="url(#spark)"/>
+  <path d="M 820 244 C 820 282 832 294 870 294 C 832 294 820 306 820 344 C 820 306 808 294 770 294 C 808 294 820 282 820 244 Z" fill="#FFFFFF" opacity="0.92"/>
+</svg>

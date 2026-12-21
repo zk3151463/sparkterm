@@ -1,0 +1,26 @@
+{
+  "name": "SparkTerm",
+  "identifier": "com.manke.sparkterm",
+  "version": "1.0.0",
+  "icon": "resources/icon.png",
+  "out": "build",
+  "i18n": { "dir": "locales", "source": "en" },
+  "linux": {
+    "depends": ["libsecret-1-0 (>= 0.19)"],
+    "formats": ["deb"],
+    "webview": false
+  },
+  "macos": {
+    "icon": "icon/Assets.car",
+    "infoPlist": {
+      "CFBundleDocumentTypes": [
+        {
+          "CFBundleTypeName": "Folder",
+          "CFBundleTypeRole": "Viewer",
+          "LSHandlerRank": "Alternate",
+          "LSItemContentTypes": ["public.folder"]
+        }
+      ]
+    }
+  }
+}

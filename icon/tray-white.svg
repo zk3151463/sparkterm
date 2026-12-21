@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#FFFFFF">
+  <!-- SparkTerm prompt: a rounded chevron beside a four-point spark -->
+  <path d="M53 80 L95 128 L53 176" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M161 82 C161 112 173 128 205 128 C173 128 161 144 161 174 C161 144 149 128 117 128 C149 128 161 112 161 82 Z"/>
+  <path d="M205 60 C205 70 208 73 218 73 C208 73 205 76 205 86 C205 76 202 73 192 73 C202 73 205 70 205 60 Z"/>
+</svg>

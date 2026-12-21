@@ -1,0 +1,34 @@
+© 2026 漫客（Manke） / Manke Technology
+
+All rights reserved.
+
+SparkTerm（拾光终端）由 漫客（Manke）开发并保留全部权利。
+
+本软件及其文档为 漫客（Manke）的专有财产。未经 漫客（Manke）事先
+书面许可，任何人不得复制、修改、分发、逆向工程、出租、出借或以
+其他任何方式利用本软件的全部或部分内容。
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+IN NO EVENT SHALL MANKE BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------
+
+Source acknowledgement
+来源声明
+
+This product is derived from the open-source terminal project
+"sshyard" (https://github.com/Licoy/sshyard), which is licensed
+under the GNU Affero General Public License v3. A copy of that
+license is retained in this distribution for reference. If you
+rely on the original AGPL upstream, its terms govern that upstream
+codebase. For this distribution, the copyright above prevails.
+
+本产品基于开源终端项目 "sshyard"（https://github.com/Licoy/sshyard）
+开发，该项目采用 GNU Affero General Public License v3（AGPL v3）
+许可。本分发保留该许可证副本以供参考。就本分发而言，以本文档
+的版权归属为准。
