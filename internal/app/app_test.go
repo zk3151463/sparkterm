@@ -45,6 +45,59 @@ func newTestAppIn(t *testing.T, dir string) (*App, *ui.Tester) {
 	return a, tt
 }
 
+// TestOpenLocalOnStartDefaultOnlyOnFreshInstall: SSH/RDP/SFTP are exposed,
+// but a fresh data folder still opens a local terminal. A saved setting,
+// even the default off, is never overridden.
+func TestOpenLocalOnStartDefaultOnlyOnFreshInstall(t *testing.T) {
+	dir := t.TempDir()
+	p := Platform{DataDir: dir, HomeDir: dir, CacheDir: filepath.Join(dir, "cache"),
+		Secrets: keychain.NewMemory(), OpenLocalOnStartDefault: true}
+	a, err := New(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.loadData(); err != nil {
+		t.Fatal(err)
+	}
+	if !a.settings.OpenLocalOnStart {
+		t.Fatal("a fresh install did not default to a local terminal")
+	}
+	a.Close()
+	saved := settings.Default()
+	saved.LocalStartChosen = true
+	if err := settings.Save(filepath.Join(dir, "settings.json"), saved); err != nil {
+		t.Fatal(err)
+	}
+	b, err := New(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { b.Close() })
+	if err := b.loadData(); err != nil {
+		t.Fatal(err)
+	}
+	if b.settings.OpenLocalOnStart {
+		t.Fatal("a saved setting was overridden by the fresh-install default")
+	}
+	legacyDir := t.TempDir()
+	legacy := p
+	legacy.DataDir, legacy.HomeDir, legacy.CacheDir = legacyDir, legacyDir, filepath.Join(legacyDir, "cache")
+	if err := settings.Save(filepath.Join(legacyDir, "settings.json"), settings.Default()); err != nil {
+		t.Fatal(err)
+	}
+	c, err := New(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { c.Close() })
+	if err := c.loadData(); err != nil {
+		t.Fatal(err)
+	}
+	if !c.settings.OpenLocalOnStart {
+		t.Fatal("a legacy settings file without an explicit choice did not default to a local terminal")
+	}
+}
+
 // waitFor runs frames until cond holds.
 func waitFor(t *testing.T, tt *ui.Tester, what string, cond func() bool) {
 	t.Helper()

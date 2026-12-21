@@ -139,6 +139,9 @@ type Settings struct {
 	LocalShell string `json:"localShell,omitempty"`
 	// OpenLocalOnStart opens a local terminal when the app starts.
 	OpenLocalOnStart bool `json:"openLocalOnStart,omitempty"`
+	// LocalStartChosen records that the user changed OpenLocalOnStart, so
+	// a build that defaults it on does not override their choice.
+	LocalStartChosen bool `json:"localStartChosen,omitempty"`
 	// Profiles are the workspaces the user saved: a shell, the folder it
 	// starts in, and what to type into it.
 	Profiles []Profile `json:"profiles,omitempty"`

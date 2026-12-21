@@ -78,9 +78,10 @@ func platform() app.Platform {
 		WatchNetwork: netwatch.Watch,
 		Awake:        awake.System(),
 		WatchSleep:   watchSleep,
-		// This build is a local terminal with AI: no SSH hosts, SFTP or
-		// remote connections are exposed in the interface.
-		LocalOnly: true,
+		// SSH, RDP and SFTP are available, but a fresh install still opens
+		// with a local terminal rather than a saved remote host.
+		LocalOnly:               false,
+		OpenLocalOnStartDefault: true,
 	}
 }
 

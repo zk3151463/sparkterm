@@ -642,7 +642,7 @@ func (a *App) prefTerminal(c *ui.Context, m locales.Messages, tok theme.Tokens, 
 		g.row(m.OpenLocalOnStart(), m.OpenLocalOnStartNote(), func() {
 			on := s.OpenLocalOnStart
 			if formSwitch(c.Key("localstart"), &on).Label(m.OpenLocalOnStart()).Changed() {
-				s.OpenLocalOnStart, *changed = on, true
+				s.OpenLocalOnStart, s.LocalStartChosen, *changed = on, true, true
 			}
 		})
 		if len(a.shells) < 2 {

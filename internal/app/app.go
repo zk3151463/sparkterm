@@ -138,6 +138,10 @@ type Platform struct {
 	// computer and their AI assistants are offered; every host, SFTP and
 	// network feature stays out of the interface.
 	LocalOnly bool
+	// OpenLocalOnStartDefault makes a fresh install start with a local
+	// terminal. Saved settings always win; this only fills the default
+	// when there is no settings file yet.
+	OpenLocalOnStartDefault bool
 }
 
 // LocalOnly reports whether this build hides every host feature, which the
@@ -808,8 +812,20 @@ func (a *App) loadData() error {
 		if err := os.MkdirAll(p.DataDir, 0o700); err != nil {
 			errs = append(errs, err)
 		}
-		if s, err := settings.Load(path("settings.json")); err == nil {
-			a.settings = s
+		settingsPath := path("settings.json")
+		if _, err := os.Stat(settingsPath); err == nil {
+			if s, err := settings.Load(settingsPath); err == nil {
+				if p.OpenLocalOnStartDefault && !s.LocalStartChosen {
+					s.OpenLocalOnStart = true
+				}
+				a.settings = s
+			} else {
+				errs = append(errs, err)
+			}
+		} else if os.IsNotExist(err) {
+			// A fresh install keeps the local terminal as its starting
+			// point even though SSH, RDP and SFTP are available.
+			a.settings.OpenLocalOnStart = p.OpenLocalOnStartDefault
 		} else {
 			errs = append(errs, err)
 		}

@@ -16,6 +16,16 @@ func TestThemeSource(t *testing.T) {
 	}
 }
 
+func TestPlatformExposesRemoteFeaturesWithLocalDefault(t *testing.T) {
+	p := platform()
+	if p.LocalOnly {
+		t.Fatal("SSH/RDP/SFTP are still hidden by LocalOnly")
+	}
+	if !p.OpenLocalOnStartDefault {
+		t.Fatal("a fresh install does not default to a local terminal")
+	}
+}
+
 // TestAppMenuLeavesAppShortcuts verifies that the macOS menu bar takes none
 // of the window's shortcuts the menu would otherwise get first: ⌘W (close
 // pane), ⌘R (reconnect) and ⌘=, ⌘- and ⌘0 (zoom). The menu bar is set on
