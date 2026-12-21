@@ -19,7 +19,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/manke/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/backup"
 )
 
 // Description marks the gist SparkTerm keeps its backups in.

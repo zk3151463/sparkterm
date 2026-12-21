@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/manke/sparkterm/internal/app"
+	"github.com/zk3151463/sparkterm/internal/app"
 )
 
 // This runs inside the existing opt-in native helper, using its isolated

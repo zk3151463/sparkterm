@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // errNoProfile is opening a profile that is not saved.

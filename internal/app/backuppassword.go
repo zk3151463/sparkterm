@@ -7,12 +7,12 @@ import (
 	"strconv"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/vault"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // The default backup password is set once on the backup page; an export

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // dialRecorder replaces the app's dialer: it notes each address and

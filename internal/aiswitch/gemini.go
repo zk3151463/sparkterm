@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 func (e Env) applyGemini(p settings.ToolProfile, key string) (string, error) {

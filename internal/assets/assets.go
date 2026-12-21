@@ -21,10 +21,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
 	"github.com/mattn/go-runewidth"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // MetricsMode is a host's metrics bar: follow the global setting, on, or off.

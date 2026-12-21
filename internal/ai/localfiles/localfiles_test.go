@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 // TestReadWriteRoundTrip: a file is read with its version, written against
@@ -77,6 +77,11 @@ func TestResolvePath(t *testing.T) {
 	if err := os.WriteFile(target, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// On Windows t.TempDir may hand back an 8.3 short path while
+	// EvalSymlinks returns the long one; grade against the resolved name.
+	if real, err := filepath.EvalSymlinks(target); err == nil {
+		target = real
+	}
 	link := filepath.Join(dir, "link.txt")
 	if err := os.Symlink(target, link); err != nil {
 		t.Skipf("symlinks unavailable: %v", err)
@@ -85,7 +90,7 @@ func TestResolvePath(t *testing.T) {
 
 	got, err := f.ResolvePath(t.Context(), "real.txt", dir)
 	if err != nil || got != target {
-		t.Fatalf("relative %q %v", got, err)
+		t.Fatalf("relative %q %v, want %q", got, err, target)
 	}
 	got, err = f.ResolvePath(t.Context(), link, dir)
 	if err != nil || got != target {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 // SystemPrompt is the built-in assistant's instruction. It names one host

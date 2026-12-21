@@ -3,9 +3,9 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 // TestAITerminalMode: an SSH host's assistant turned to the terminal goes

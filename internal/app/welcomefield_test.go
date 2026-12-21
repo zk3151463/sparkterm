@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/assets"
 )
 
 func TestWelcomeFieldFollowsPointer(t *testing.T) {

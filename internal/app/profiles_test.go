@@ -5,9 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // TestProfilesSaveAndDelete: a profile is saved with an ID, listed, and
@@ -73,6 +74,20 @@ func TestOpenProfileOpensItsShell(t *testing.T) {
 	}
 	if _, err := a.OpenProfile("missing"); err != errNoProfile {
 		t.Fatalf("open missing: %v", err)
+	}
+	// On Windows the shell is a real process working in dir. Let it print
+	// its prompt (so it is settled, not mid-startup) before the app closes
+	// the pane, and let it end, so the test's TempDir cleanup never races a
+	// shell that still holds the folder.
+	waitFor(t, tt, "the profile's shell prompt", func() bool {
+		return c.s != nil && !c.s.LastOutput().IsZero()
+	})
+	time.Sleep(300 * time.Millisecond)
+	c.s.Close()
+	select {
+	case <-c.s.Done():
+	case <-time.After(10 * time.Second):
+		t.Fatal("the profile's shell did not end")
 	}
 }
 

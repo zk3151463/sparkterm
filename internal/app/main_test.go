@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 // TestMain keeps the tests off the SSH agent of the machine running them:

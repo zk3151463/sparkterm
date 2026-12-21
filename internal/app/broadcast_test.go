@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // broadcastPair connects two terminals side by side in a tab, the first

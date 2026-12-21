@@ -2,8 +2,8 @@ package app
 
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // IconButton is the app's one icon-only button: every action shown as an

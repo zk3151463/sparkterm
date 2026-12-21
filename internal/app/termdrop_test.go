@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 func TestDropText(t *testing.T) {

@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 	"golang.org/x/crypto/ssh"
 )
 

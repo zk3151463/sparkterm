@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 // TestSFTPSudoPassword: sudo gets the password typed for it, else the

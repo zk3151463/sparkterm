@@ -1,4 +1,4 @@
-module github.com/manke/sparkterm
+module github.com/zk3151463/sparkterm
 
 go 1.27.3
 

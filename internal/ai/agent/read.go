@@ -5,7 +5,7 @@ import (
 
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // Building a write diff discloses the previous content, and needs its own read

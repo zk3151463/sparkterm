@@ -23,8 +23,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/vault"
 )
 
 // File is the name of the lock's file in the data folder.

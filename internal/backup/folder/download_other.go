@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 
-	"github.com/manke/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/backup"
 )
 
 // startDownload is not needed here: only iCloud Drive on macOS leaves

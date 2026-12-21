@@ -11,7 +11,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 func TestRDPHostEncryptedPasswordStorage(t *testing.T) {

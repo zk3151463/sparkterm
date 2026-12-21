@@ -3,9 +3,9 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/sshtest"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestHostTermType(t *testing.T) {

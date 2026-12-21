@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // soonRenewal is a yearly subscription renewing in about two days from

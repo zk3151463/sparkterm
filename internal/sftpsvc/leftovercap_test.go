@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // A listing cleans up at most maxLeftovers leftovers, as a save did,

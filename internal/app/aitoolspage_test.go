@@ -6,10 +6,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/acp/detect"
-	"github.com/manke/sparkterm/internal/aiswitch"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/acp/detect"
+	"github.com/zk3151463/sparkterm/internal/aiswitch"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // aiToolsList is a scan result listing every catalog agent: those in
@@ -129,6 +129,10 @@ func TestAIToolsReachedFromAISettings(t *testing.T) {
 // models do not.
 func TestAIToolsConfigShortcut(t *testing.T) {
 	fakeACPScan(t, aiToolsList()...)
+	// Which tools the model switching page shows depends on the computer's
+	// configuration files; pin them so the test does not depend on the
+	// machine it runs on.
+	fakeToolConfigured(t, settings.AIToolClaude, settings.AIToolCodex, settings.AIToolOpenCode, settings.AIToolGemini)
 	a, tt := newTestApp(t)
 	tt.SetSize(1200, 1800)
 	m := locales.In("en")

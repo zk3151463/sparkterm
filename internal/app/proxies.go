@@ -12,13 +12,13 @@ import (
 
 	sysproxy "github.com/egoist/mygo/netproxy"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/updater"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/updater"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // proxyForm is the proxy editor's fields. Its password lives here only

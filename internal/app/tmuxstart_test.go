@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // startOnce is the command c's shell is to be given once, "" for none.

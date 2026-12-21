@@ -13,14 +13,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/audit"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/ai/remote"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/mcp"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/ai/audit"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/remote"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/mcp"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
 	"golang.org/x/crypto/ssh"
 )
 

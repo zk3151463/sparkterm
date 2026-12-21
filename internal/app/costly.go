@@ -10,11 +10,11 @@ import (
 	"strconv"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/keys"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/vault"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/keys"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // A backup or a PuTTY key whose password derivation costs more than usual

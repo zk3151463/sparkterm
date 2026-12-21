@@ -6,20 +6,20 @@ import (
 	"strconv"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/fonts"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/keymap"
-	"github.com/manke/sparkterm/internal/rdplaunch"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/fonts"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/keymap"
+	"github.com/zk3151463/sparkterm/internal/rdplaunch"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // languageNames are the languages offered, by their own names.
 var languageNames = map[string]string{"en": "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文", "ko": "한국어", "ja": "日本語"}
 
 // repoURL is where SparkTerm's source and issues live.
-const repoURL = "https://github.com/manke/sparkterm"
+const repoURL = "https://github.com/zk3151463/sparkterm"
 
 // issuesURL is where feedback goes on GitHub, qqGroupURL the users' QQ group.
 const (

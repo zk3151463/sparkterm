@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 func TestAIReusesOpenTerminalSSHAcrossTurns(t *testing.T) {

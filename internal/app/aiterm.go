@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/console"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/console"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 // aiTarget is what h's assistant reaches: an SSH host's files and

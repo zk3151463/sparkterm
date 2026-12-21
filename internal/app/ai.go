@@ -14,17 +14,17 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
-	"github.com/manke/sparkterm/internal/ai/acp"
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/audit"
-	"github.com/manke/sparkterm/internal/ai/console"
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/ai/remote"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/ai/acp"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/audit"
+	"github.com/zk3151463/sparkterm/internal/ai/console"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/remote"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // aiState is one AI pane's session. The timeline is touched on the UI

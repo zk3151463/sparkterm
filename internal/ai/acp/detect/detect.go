@@ -27,7 +27,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/acp"
+	"github.com/zk3151463/sparkterm/internal/ai/acp"
 )
 
 // Agent is one ACP agent found on this computer.
@@ -84,7 +84,7 @@ var catalog = []entry{
 		adapters: []string{"codex-acp"}, pkg: "@agentclientprotocol/codex-acp",
 		install: "@openai/codex", env: []string{"OPENAI_", "CODEX_"}},
 	{id: "grok", name: "Grok", typ: "grok", cli: "grok",
-		native: []variant{{help: []string{"agent", "--help"}, want: []string{"stdio"}, args: []string{"agent", "stdio"}}},
+		native:  []variant{{help: []string{"agent", "--help"}, want: []string{"stdio"}, args: []string{"agent", "stdio"}}},
 		install: "grok", env: []string{"XAI_", "GROK_"}},
 	{id: "gemini", name: "Gemini CLI", typ: "custom", cli: "gemini", native: acpFlag,
 		install: "@google/gemini-cli", env: []string{"GEMINI_", "GOOGLE_API_KEY", "GOOGLE_GENAI_", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION"}},

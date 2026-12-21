@@ -2,8 +2,8 @@ package app
 
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 var cubeLevels = [6]uint8{0, 95, 135, 175, 215, 255}

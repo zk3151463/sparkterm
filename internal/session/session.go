@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 	"golang.org/x/crypto/ssh"
 )
 

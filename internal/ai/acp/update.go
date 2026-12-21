@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	sdk "github.com/coder/acp-go-sdk"
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // PlanLine is one entry of an agent plan.

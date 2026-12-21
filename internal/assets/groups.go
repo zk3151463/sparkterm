@@ -4,7 +4,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // GroupSep parts a subgroup from its group: "Prod/Web", "Prod/Web/Blue".

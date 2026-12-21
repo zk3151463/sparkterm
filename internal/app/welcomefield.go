@@ -7,7 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // The welcome page's backdrop is a lattice of dots adrift on a slow

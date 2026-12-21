@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // Sealer seals the store's files; *keychain.Keychain is one.

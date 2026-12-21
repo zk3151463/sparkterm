@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 // When the network changes under the SSH connections (another Wi-Fi

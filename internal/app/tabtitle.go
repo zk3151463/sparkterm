@@ -4,8 +4,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // tabName is what a tab is called: the name the user gave it (manual);

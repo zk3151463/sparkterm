@@ -15,15 +15,15 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/awake"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/sftpsvc"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/trzsz"
-	"github.com/manke/sparkterm/internal/xfer"
-	"github.com/manke/sparkterm/internal/zmodem"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/awake"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/trzsz"
+	"github.com/zk3151463/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/zmodem"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // A terminal's shell can start a transfer over its own byte stream:

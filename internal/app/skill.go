@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/mcp"
+	"github.com/zk3151463/sparkterm/internal/mcp"
 )
 
 // skillName is the skill's name and its folder under an agent's skills.

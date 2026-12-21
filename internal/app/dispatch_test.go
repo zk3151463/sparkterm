@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 // The test goroutine is the UI thread; no View frames are rendered.

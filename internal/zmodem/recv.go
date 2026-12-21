@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/xfer"
 )
 
 var errCommand = errors.New("zmodem: the other end asked to run a command, which is never done")

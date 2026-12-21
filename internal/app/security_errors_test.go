@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/netproxy"
-	"github.com/manke/sparkterm/internal/sftpsvc"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/netproxy"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestSecurityErrorTranslations(t *testing.T) {

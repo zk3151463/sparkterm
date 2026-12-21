@@ -7,12 +7,12 @@ import (
 	"strconv"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/rdp"
-	"github.com/manke/sparkterm/internal/rdpinput"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/rdp"
+	"github.com/zk3151463/sparkterm/internal/rdpinput"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // wheelUnits are the RDP wheel units a DIP scrolled is worth: a notch is

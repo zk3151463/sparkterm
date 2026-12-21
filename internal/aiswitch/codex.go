@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 func (e Env) applyCodex(p settings.ToolProfile, key string) (string, error) {

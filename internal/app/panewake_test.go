@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // A terminal not shown asks for one frame later however often its session

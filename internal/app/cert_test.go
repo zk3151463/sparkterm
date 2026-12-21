@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/session"
 	"golang.org/x/crypto/ssh"
 )
 

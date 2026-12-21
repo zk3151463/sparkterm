@@ -6,10 +6,10 @@ import (
 	"runtime"
 
 	"github.com/egoist/mygo"
-	"github.com/manke/sparkterm/icon"
-	"github.com/manke/sparkterm/internal/app"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/icon"
+	"github.com/zk3151463/sparkterm/internal/app"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // postUI never runs fn inline: callers may still hold application locks.

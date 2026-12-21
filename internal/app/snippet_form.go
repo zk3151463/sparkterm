@@ -6,11 +6,11 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 type snippetForm struct {

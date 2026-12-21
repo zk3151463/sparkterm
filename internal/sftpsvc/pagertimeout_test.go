@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 func shortPagerTimeout(t *testing.T) {

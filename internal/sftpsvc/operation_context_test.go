@@ -3,8 +3,8 @@ package sftpsvc
 import (
 	"context"
 	"errors"
-	"github.com/manke/sparkterm/internal/sshtest"
 	"github.com/pkg/sftp"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 	"io"
 	"sync"
 	"testing"

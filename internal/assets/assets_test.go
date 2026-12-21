@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 func TestCRUDAndPersistence(t *testing.T) {

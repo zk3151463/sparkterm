@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/sftpsvc"
-	"github.com/manke/sparkterm/internal/sshtest"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // filesPane opens a files pane on a test server serving a temporary

@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func attachmentTester(t *testing.T, width int, files *[]*aiAttach, removable bool) (*App, *ui.Tester) {

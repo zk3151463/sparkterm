@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // TestDropMenu: the sidebar's "+" opens the app's own menu, not the
@@ -40,13 +40,18 @@ func TestDropMenu(t *testing.T) {
 	// From the keyboard: the first entry has the focus, Down moves it.
 	mustClick(t, tt, "Add")
 	tt.Frame()
-	if !tt.Focused("New Host") {
+	if !tt.Focused("New local terminal…") {
 		t.Fatal("the first entry has not the focus")
 	}
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
-	if !tt.Focused("New group") {
+	if !tt.Focused("New Host") {
 		t.Fatal("Down did not move to the next entry")
+	}
+	tt.Key(0, ui.KeyDown)
+	tt.Frame()
+	if !tt.Focused("New group") {
+		t.Fatal("Down did not move to New group")
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()

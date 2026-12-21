@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/layout"
 )
 
 func TestExternalEditsGatePaneAndTabClose(t *testing.T) {

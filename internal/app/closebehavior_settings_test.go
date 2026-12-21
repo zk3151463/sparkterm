@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestCloseBehaviorSettings(t *testing.T) {

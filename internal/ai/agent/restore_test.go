@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 func TestHistoryAndRestore(t *testing.T) {

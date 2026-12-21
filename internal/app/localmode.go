@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // This file holds the small filters that turn the full application into a

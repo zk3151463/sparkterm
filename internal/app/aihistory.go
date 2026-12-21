@@ -9,13 +9,13 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/ai/history"
-	"github.com/manke/sparkterm/internal/aibrands"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/history"
+	"github.com/zk3151463/sparkterm/internal/aibrands"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // A saved host keeps its AI conversations (internal/ai/history), sealed by

@@ -11,10 +11,10 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/keys"
-	"github.com/manke/sparkterm/internal/migration"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/keys"
+	"github.com/zk3151463/sparkterm/internal/migration"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 type migrationAction uint8

@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 func TestEncodeKeySuperArrowsAreHomeEnd(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/remote"
+	"github.com/zk3151463/sparkterm/internal/ai/remote"
 )
 
 func TestCommandOutputLimitCancelsAndBoundsBothStreams(t *testing.T) {

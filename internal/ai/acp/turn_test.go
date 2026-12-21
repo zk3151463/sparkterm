@@ -10,7 +10,7 @@ import (
 	"time"
 
 	sdk "github.com/coder/acp-go-sdk"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 type cancellingFiles struct {

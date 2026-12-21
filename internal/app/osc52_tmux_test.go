@@ -18,9 +18,9 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/creack/pty"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 	"golang.org/x/crypto/ssh"
 )
 

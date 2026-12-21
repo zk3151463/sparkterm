@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 func testEnv(home string, vars map[string]string) Env {

@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // challengeAsk is a round of a server's keyboard-interactive login

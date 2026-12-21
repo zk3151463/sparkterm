@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // TestRenameTab: the tab's menu renames it through a sheet that takes the

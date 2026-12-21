@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/backup"
 )
 
 func names(t *testing.T, dir string) []string {

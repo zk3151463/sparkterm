@@ -7,11 +7,11 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // TestAIPaneLayout checks the pane's controls: the backend in its header,

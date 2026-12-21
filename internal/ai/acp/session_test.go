@@ -17,8 +17,8 @@ import (
 	"time"
 
 	sdk "github.com/coder/acp-go-sdk"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 var fakeBin string
@@ -32,7 +32,7 @@ func TestMain(m *testing.M) {
 	if runtime.GOOS == "windows" {
 		fakeBin += ".exe"
 	}
-	cmd := exec.Command("go", "build", "-mod=mod", "-o", fakeBin, "github.com/manke/sparkterm/internal/ai/acp/internal/fakeagent")
+	cmd := exec.Command("go", "build", "-mod=mod", "-o", fakeBin, "github.com/zk3151463/sparkterm/internal/ai/acp/internal/fakeagent")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {

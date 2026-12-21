@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 // TestTerminalTarget: a session on a device's terminal gives the model

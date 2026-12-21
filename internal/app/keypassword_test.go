@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 // TestHostKeyAndPassword: a key host may keep a password too, sent after

@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 func TestHiddenFileToggleKeepsOnlyVisibleSelections(t *testing.T) {

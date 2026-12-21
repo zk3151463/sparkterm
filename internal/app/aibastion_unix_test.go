@@ -10,10 +10,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/sshtest"
-	"github.com/manke/sparkterm/locales"
 	"github.com/pkg/sftp"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/locales"
 	"golang.org/x/crypto/ssh"
 )
 

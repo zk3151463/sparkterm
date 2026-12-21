@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/migration"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/migration"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestMigrationReadErrorMapping(t *testing.T) {

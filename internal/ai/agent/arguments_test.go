@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 	"testing"
 )
 

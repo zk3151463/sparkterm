@@ -18,7 +18,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // Tool is one external AI tool whose provider and model can be switched.

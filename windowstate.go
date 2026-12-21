@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 
 	"github.com/egoist/mygo"
-	"github.com/manke/sparkterm/internal/app"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/app"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // layoutWindowStates shares the map handed to MyGo so disabling memory also

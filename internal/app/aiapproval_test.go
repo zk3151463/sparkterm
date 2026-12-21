@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // TestAIApprovalInline checks that an approval in its pane stays when

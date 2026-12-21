@@ -100,6 +100,6 @@ Optional repository variables:
 | `INDEXNOW_KEY` | Publishes the IndexNow key file and pings IndexNow after each deploy |
 
 `robots.txt` is only honoured at the root of a host. On the default
-`manke.github.io/sparkterm` address, crawlers read `manke.github.io/robots.txt`
+`zk3151463.github.io/sparkterm` address, crawlers read `zk3151463.github.io/robots.txt`
 instead, so submit `sitemap.xml` in each search console, or use a custom
 domain.

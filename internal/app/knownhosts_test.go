@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/sshtest"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/locales"
 	"golang.org/x/crypto/ssh"
 )
 

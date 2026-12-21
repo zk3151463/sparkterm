@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/layout"
 )
 
 // TestLocalFilesPaneListsDisk: a local host's files pane opens on this

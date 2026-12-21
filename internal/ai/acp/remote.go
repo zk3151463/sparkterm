@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/mcp"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/mcp"
 )
 
 // RemoteServer is the name of the MCP server that gives the agent the

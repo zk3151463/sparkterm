@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 func TestMatchEditor(t *testing.T) {

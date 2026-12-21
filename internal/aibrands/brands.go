@@ -9,7 +9,7 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // files is the artwork gen.go scaled to the size the interface draws.

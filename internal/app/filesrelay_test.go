@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/sftpsvc"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // secondFilesPane opens a files pane on another test server, in the app

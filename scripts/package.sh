@@ -178,6 +178,13 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
 	go tool mygo build -platform "$PLATFORMS" -o dist
 fi
 
+# Updates are signed with MYGO_UPDATER_PRIVATE_KEY or updates.privateKey
+# (mygo keygen). Without a key mygo build writes no update manifest for
+# Windows or macOS, so installed apps cannot see this release.
+if [ -z "${MYGO_UPDATER_PRIVATE_KEY:-}" ] && ! grep -q '"privateKey"' mygo.json 2>/dev/null; then
+	printf 'package: note: no update signing key (MYGO_UPDATER_PRIVATE_KEY or updates.privateKey); Windows and macOS update manifests are not produced\n' >&2
+fi
+
 sha256_line() {
 	local f="$1"
 	if have sha256sum; then
@@ -236,7 +243,7 @@ for plat in "${PLAT_LIST[@]}"; do
 	[ -d "$dir" ] || die "missing build directory $dir (did the build run?)"
 	echo "==> packaging $plat from $dir"
 	found=0
-	for f in "$dir"/*-setup-*.exe "$dir"/*.tar.gz "$dir"/*.deb "$dir"/*.dmg "$dir"/*-portable.zip "$dir"/install.sh; do
+	for f in "$dir"/*-setup-*.exe "$dir"/*.tar.gz "$dir"/*.deb "$dir"/*.dmg "$dir"/*-portable.zip "$dir"/install.sh "$dir"/*.delta "$dir"/update-*.json; do
 		[ -f "$f" ] || continue
 		cp "$f" "$OUT/"
 		found=1

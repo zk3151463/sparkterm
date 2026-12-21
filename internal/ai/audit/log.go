@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // DefaultRetentionDays is the retention window when the caller passes

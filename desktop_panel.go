@@ -7,9 +7,9 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/app"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/app"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func (d *desktop) clickTray() {

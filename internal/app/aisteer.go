@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 var errAIStopUnconfirmed = errors.New("ai: could not confirm the previous turn stopped")

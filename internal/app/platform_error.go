@@ -2,7 +2,7 @@ package app
 
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // ReportError displays an already localized platform error without blocking

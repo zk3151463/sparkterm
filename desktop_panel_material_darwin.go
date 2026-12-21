@@ -8,7 +8,7 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // desktopPopoverFill paints the popover's arrow in the panel's own background. An

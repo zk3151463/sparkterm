@@ -6,11 +6,11 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/cmdline"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/shellhist"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/cmdline"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/shellhist"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // echoTarget is a shell's line editor as far as completing goes: what is

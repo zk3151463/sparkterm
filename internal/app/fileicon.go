@@ -2,8 +2,8 @@ package app
 
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/fileicons"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/fileicons"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 func entryIcon(e sftpsvc.Entry) *fileicons.Icon {

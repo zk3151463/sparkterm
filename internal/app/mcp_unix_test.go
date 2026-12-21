@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/audit"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/ai/audit"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // mcpClient calls the endpoint as an agent would.

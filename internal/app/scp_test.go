@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // TestFilesSCPBadge: a server without SFTP shows its files through its

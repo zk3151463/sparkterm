@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/ai/remote"
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/remote"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 type steerModel func(context.Context, llm.Request, func(llm.Event)) (llm.Message, error)

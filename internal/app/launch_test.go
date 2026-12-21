@@ -7,11 +7,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/applock"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/internal/applock"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/vault"
 )
 
 const launchTestPassword = "correct horse"

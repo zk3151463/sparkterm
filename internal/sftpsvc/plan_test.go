@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // withoutPager plans as on a server giving no second SFTP session.

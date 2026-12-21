@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/audit"
-	"github.com/manke/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/ai/audit"
+	"github.com/zk3151463/sparkterm/internal/assets"
 )
 
 func connectMCPTest(t *testing.T, a *App, h assets.Host) string {

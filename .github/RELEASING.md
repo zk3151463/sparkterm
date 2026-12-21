@@ -4,23 +4,23 @@
 
 | Secret | 内容 |
 | --- | --- |
-| `MYGO_UPDATER_PRIVATE_KEY` | `/Users/manke/Documents/mac-cert/sparkterm/mygo-update.key` 的完整内容，与 `mygo.json` 的 `updates.publicKey` 配对；同目录 `.pub` 是公钥 |
+| `MYGO_UPDATER_PRIVATE_KEY` | `/Users/zk3151463/Documents/mac-cert/sparkterm/mygo-update.key` 的完整内容，与 `mygo.json` 的 `updates.publicKey` 配对；同目录 `.pub` 是公钥 |
 | `MACOS_CERTIFICATE_P12_BASE64` | Developer ID Application 证书及其私钥导出的 `.p12` 文件，整体 Base64 编码 |
 | `MACOS_CERTIFICATE_PASSWORD` | 导出 `.p12` 时设置的密码，这是证书导出密码，与 Mac 登录密码无关 |
-| `APPLE_API_KEY_P8` | `/Users/manke/Documents/mac-cert/AuthKey_2N46T35DQ8.p8` 文件整体 Base64 编码，包含 BEGIN/END 行与换行；Secret 名称保持不变 |
+| `APPLE_API_KEY_P8` | `/Users/zk3151463/Documents/mac-cert/AuthKey_2N46T35DQ8.p8` 文件整体 Base64 编码，包含 BEGIN/END 行与换行；Secret 名称保持不变 |
 | `APPLE_API_KEY_ID` | `2N46T35DQ8` |
 | `APPLE_API_ISSUER_ID` | 对应 App Store Connect 团队 API 密钥的 Issuer ID，UUID 格式，不是 Team ID `395QP35ZGC` |
 
 在本机执行以下命令可将证书 Base64 直接复制到剪贴板，然后粘贴到 `MACOS_CERTIFICATE_P12_BASE64`
 
 ```sh
-base64 -i /Users/manke/Documents/mac-cert/mac-sing.p12 | pbcopy
+base64 -i /Users/zk3151463/Documents/mac-cert/mac-sing.p12 | pbcopy
 ```
 
 将 Apple API 私钥文件整体 Base64 编码并复制到剪贴板，然后粘贴到 `APPLE_API_KEY_P8`
 
 ```sh
-base64 -i /Users/manke/Documents/mac-cert/AuthKey_2N46T35DQ8.p8 | pbcopy
+base64 -i /Users/zk3151463/Documents/mac-cert/AuthKey_2N46T35DQ8.p8 | pbcopy
 ```
 
 Issuer ID 从 [App Store Connect](https://appstoreconnect.apple.com/access/integrations/api) → Users and Access → Integrations → App Store Connect API → Team Keys 页面获取；这里使用团队 API 密钥，该密钥必须有提交公证的权限；个人 API 密钥不适用于此工作流

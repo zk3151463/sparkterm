@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/shellhist"
+	"github.com/zk3151463/sparkterm/internal/shellhist"
 )
 
 func TestParseHistoryDump(t *testing.T) {

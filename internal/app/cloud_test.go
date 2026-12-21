@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/backup"
-	"github.com/manke/sparkterm/internal/backup/gist"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/backup/gist"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/vault"
 	xwebdav "golang.org/x/net/webdav"
 )
 

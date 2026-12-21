@@ -100,7 +100,7 @@ class WindowsPortableTest(unittest.TestCase):
             ):
                 (dist / name).touch()
             command = [bash, (HERE / "release-download-notes.sh").as_posix(),
-                       dist.as_posix(), "v0.0.4", "manke/sparkterm"]
+                       dist.as_posix(), "v0.0.4", "zk3151463/sparkterm"]
             result = subprocess.run(command, capture_output=True, encoding="utf-8")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("expected one asset matching", result.stderr, repr(result))
@@ -108,14 +108,14 @@ class WindowsPortableTest(unittest.TestCase):
             (dist / name).touch()
             result = subprocess.run(command, capture_output=True, encoding="utf-8", check=True)
             self.assertIn(
-                f"[Portable ZIP](https://github.com/manke/sparkterm/releases/download/v0.0.4/{name})",
+                f"[Portable ZIP](https://github.com/zk3151463/sparkterm/releases/download/v0.0.4/{name})",
                 result.stdout,
             )
             for row in (
-                "| Arm64 | [Installer](https://github.com/manke/sparkterm/releases/download/v0.0.4/sparkterm-setup-0.0.4-arm64.exe)"
-                " · [Portable ZIP](https://github.com/manke/sparkterm/releases/download/v0.0.4/sparkterm-0.0.4-windows-arm64-portable.zip) |",
-                "| Arm64 (aarch64) | [.deb](https://github.com/manke/sparkterm/releases/download/v0.0.4/sparkterm_0.0.4_arm64.deb)"
-                " · [.tar.gz](https://github.com/manke/sparkterm/releases/download/v0.0.4/sparkterm-0.0.4-linux-arm64.tar.gz) |",
+                "| Arm64 | [Installer](https://github.com/zk3151463/sparkterm/releases/download/v0.0.4/sparkterm-setup-0.0.4-arm64.exe)"
+                " · [Portable ZIP](https://github.com/zk3151463/sparkterm/releases/download/v0.0.4/sparkterm-0.0.4-windows-arm64-portable.zip) |",
+                "| Arm64 (aarch64) | [.deb](https://github.com/zk3151463/sparkterm/releases/download/v0.0.4/sparkterm_0.0.4_arm64.deb)"
+                " · [.tar.gz](https://github.com/zk3151463/sparkterm/releases/download/v0.0.4/sparkterm-0.0.4-linux-arm64.tar.gz) |",
             ):
                 self.assertIn(row, result.stdout)
             (dist / "sparkterm-0.0.5-windows-amd64-portable.zip").touch()

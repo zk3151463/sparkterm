@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/serial"
+	"github.com/zk3151463/sparkterm/internal/serial"
 )
 
 // Protocol is how a host is reached.

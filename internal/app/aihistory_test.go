@@ -9,9 +9,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/history"
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/history"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 func chatSummaries(t *testing.T, a *App, host string) []history.Summary {

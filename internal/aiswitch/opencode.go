@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 const defaultOpenCodeNPM = "@ai-sdk/openai-compatible"

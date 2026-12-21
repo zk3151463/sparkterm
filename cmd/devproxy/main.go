@@ -9,7 +9,7 @@ import (
 	"log"
 	"net"
 
-	"github.com/manke/sparkterm/internal/netproxy"
+	"github.com/zk3151463/sparkterm/internal/netproxy"
 )
 
 func main() {

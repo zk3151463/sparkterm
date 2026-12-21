@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // Platform is one supplier/provider found in an external AI tool's own

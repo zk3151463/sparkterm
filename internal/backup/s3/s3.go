@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/backup"
 )
 
 // ErrEndpoint reports an endpoint that is not an http or https URL with a

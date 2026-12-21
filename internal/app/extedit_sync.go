@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/sftpsvc"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func (a *App) extUploadNow(cn *conn, ed *extEdit) {

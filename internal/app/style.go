@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // The app's own building blocks over MyGo's native elements, after the

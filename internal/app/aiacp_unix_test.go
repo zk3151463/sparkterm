@@ -14,14 +14,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestACPAppProtocolAndLifecycle(t *testing.T) {
 	binary := filepath.Join(t.TempDir(), "fakeagent")
-	command := exec.Command("go", "build", "-o", binary, "github.com/manke/sparkterm/internal/ai/acp/internal/fakeagent")
+	command := exec.Command("go", "build", "-o", binary, "github.com/zk3151463/sparkterm/internal/ai/acp/internal/fakeagent")
 	if output, err := command.CombinedOutput(); err != nil {
 		t.Fatalf("build fakeagent: %v %s", err, output)
 	}

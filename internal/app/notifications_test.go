@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/i18n"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func receiveNoticeTest[T any](t *testing.T, ch <-chan T) T {

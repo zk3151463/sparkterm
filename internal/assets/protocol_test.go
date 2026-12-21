@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/serial"
+	"github.com/zk3151463/sparkterm/internal/serial"
 )
 
 func fieldIs(err error, field, reason string) bool {

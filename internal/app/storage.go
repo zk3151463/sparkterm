@@ -4,8 +4,8 @@ import (
 	"errors"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/portable"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/portable"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // Storage is where the data of a portable copy may live: beside its

@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo/transfer"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // formatClipboard is a clipboard that lists its formats, as ui.Services

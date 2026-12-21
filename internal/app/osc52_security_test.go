@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/settings"
 	"testing"
 )
 

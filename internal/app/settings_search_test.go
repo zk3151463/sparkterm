@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestSettingsMatches(t *testing.T) {

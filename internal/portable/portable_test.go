@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 func write(t *testing.T, path, s string) {

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	sdk "github.com/coder/acp-go-sdk"
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // termProc is one remote command started for the agent.

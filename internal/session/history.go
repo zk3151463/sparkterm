@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/shellhist"
+	"github.com/zk3151463/sparkterm/internal/shellhist"
 	"golang.org/x/crypto/ssh"
 )
 

@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/manke/sparkterm/internal/netproxy"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/netproxy"
+	"github.com/zk3151463/sparkterm/internal/session"
 	"golang.org/x/crypto/ssh"
 )
 

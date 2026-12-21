@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/internal/vault"
 )
 
 var cheapKDF = vault.Params{Time: 1, Memory: 8, Threads: 1}

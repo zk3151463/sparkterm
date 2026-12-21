@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func twoTerminalTabs(t *testing.T) (*App, *ui.Tester) {

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/netproxy"
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/netproxy"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 func knownAll(t *testing.T, ss ...*sshtest.Server) *KnownHosts {

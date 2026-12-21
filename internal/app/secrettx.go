@@ -3,7 +3,7 @@ package app
 import (
 	"errors"
 
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 // secretTx compensates secret writes when a later metadata save fails.

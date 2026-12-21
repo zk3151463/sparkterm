@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/shellhist"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/shellhist"
+	"github.com/zk3151463/sparkterm/locales"
 	"golang.org/x/crypto/ssh"
 )
 

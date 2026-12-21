@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/assets"
 )
 
 // TestMultiSelectPicks: checking a group checks its subgroups and their

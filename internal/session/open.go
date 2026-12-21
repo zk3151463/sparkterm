@@ -4,8 +4,8 @@ import (
 	"context"
 	"net"
 
-	"github.com/manke/sparkterm/internal/serial"
-	"github.com/manke/sparkterm/internal/telnet"
+	"github.com/zk3151463/sparkterm/internal/serial"
+	"github.com/zk3151463/sparkterm/internal/telnet"
 )
 
 // Opener opens a session's stream, for Options.Open.

@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/remote"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/ai/remote"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 // hostTools runs one pane's tools on the host's pooled SSH connection.

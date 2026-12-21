@@ -8,8 +8,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestSecretStoreErrorTextSanitizesTypedErrors(t *testing.T) {

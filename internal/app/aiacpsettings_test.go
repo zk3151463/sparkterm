@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/acp"
-	"github.com/manke/sparkterm/internal/ai/acp/detect"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/acp"
+	"github.com/zk3151463/sparkterm/internal/ai/acp/detect"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // fakeACPScan replaces detection with agents for one test and counts the
@@ -47,9 +47,9 @@ func fakeACPProbe(t *testing.T, opts []acp.Option) *atomic.Int32 {
 }
 
 var (
-	testCodex  = detect.Agent{ID: "codex", Name: "Codex", Type: "codex", Command: "/usr/local/bin/npx", Args: []string{"-y", "@agentclientprotocol/codex-acp"}, Version: "0.166.0", Fetch: true, Package: "@agentclientprotocol/codex-acp"}
-	testGrok   = detect.Agent{ID: "grok", Name: "Grok", Type: "grok", Command: "/home/u/.grok/bin/grok", Args: []string{"agent", "stdio"}, Version: "1.0.46"}
-	testClaude = detect.Agent{ID: "claude", Name: "Claude Code", Type: "claude", Version: "2.1.304", Package: "@agentclientprotocol/claude-agent-acp", Missing: true}
+	testCodex    = detect.Agent{ID: "codex", Name: "Codex", Type: "codex", Command: "/usr/local/bin/npx", Args: []string{"-y", "@agentclientprotocol/codex-acp"}, Version: "0.166.0", Fetch: true, Package: "@agentclientprotocol/codex-acp"}
+	testGrok     = detect.Agent{ID: "grok", Name: "Grok", Type: "grok", Command: "/home/u/.grok/bin/grok", Args: []string{"agent", "stdio"}, Version: "1.0.46"}
+	testClaude   = detect.Agent{ID: "claude", Name: "Claude Code", Type: "claude", Version: "2.1.304", Package: "@agentclientprotocol/claude-agent-acp", Missing: true}
 	testOpencode = detect.Agent{ID: "opencode", Name: "OpenCode", Type: "custom", Installable: true, InstallPkg: "opencode-ai"}
 )
 

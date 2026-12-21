@@ -33,8 +33,8 @@ var ErrProfileName = errors.New("settings: a profile needs a name")
 // pasted blob cannot become one.
 const (
 	maxProfileName = 80
-	maxProfileRun   = 4096
-	maxProfileEnv   = 64
+	maxProfileRun  = 4096
+	maxProfileEnv  = 64
 )
 
 // Normalize returns p with its name and fields trimmed, and what is wrong

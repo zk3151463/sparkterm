@@ -5,6 +5,10 @@
   "icon": "resources/icon.png",
   "out": "build",
   "i18n": { "dir": "locales", "source": "en" },
+  "updates": {
+    "publicKey": "ze7O9Ggzk3RQ4OPRQk+BAPQWfBAAajcHsbMCWzWL3yw=",
+    "github": "zk3151463/sparkterm"
+  },
   "linux": {
     "depends": ["libsecret-1-0 (>= 0.19)"],
     "formats": ["deb"],

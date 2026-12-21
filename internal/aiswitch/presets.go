@@ -1,6 +1,6 @@
 package aiswitch
 
-import "github.com/manke/sparkterm/internal/settings"
+import "github.com/zk3151463/sparkterm/internal/settings"
 
 // Preset is a provider offered out of the box, with the links a user needs
 // to sign up and get a key. Saving one creates a normal ToolProfile with the

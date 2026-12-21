@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/highlight"
-	"github.com/manke/sparkterm/internal/keymap"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/highlight"
+	"github.com/zk3151463/sparkterm/internal/keymap"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // Settings are the user's preferences.

@@ -5,12 +5,12 @@ import (
 	"errors"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/ai/acp/detect"
-	"github.com/manke/sparkterm/internal/aibrands"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/acp/detect"
+	"github.com/zk3151463/sparkterm/internal/aibrands"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // aiToolsForm is the state of the AI tools page: the catalog with what

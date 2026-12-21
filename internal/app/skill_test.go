@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/mcp"
+	"github.com/zk3151463/sparkterm/internal/mcp"
 )
 
 func TestSkillText(t *testing.T) {

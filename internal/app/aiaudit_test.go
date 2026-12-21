@@ -3,9 +3,9 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/acp"
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/acp"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // An audit failure from either agent lands on the pane's timeline as an

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/backup"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/settings"
 )
 
 // TestCloudFolderTarget backs up to a sync folder and restores from it on

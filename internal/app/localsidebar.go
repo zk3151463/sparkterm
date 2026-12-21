@@ -1,9 +1,9 @@
 package app
 
 import (
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // This file keeps the local build's creation actions. The left sidebar is

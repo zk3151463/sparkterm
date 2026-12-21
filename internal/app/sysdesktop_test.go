@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/rdplaunch"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/rdplaunch"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 // TestSystemRequest: what the Windows client is asked for follows the

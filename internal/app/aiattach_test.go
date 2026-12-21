@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/transfer"
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 // partsModel answers at once, keeping the last question it was asked.

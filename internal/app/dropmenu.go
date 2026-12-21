@@ -6,10 +6,10 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/aibrands"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/aibrands"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // menuEntry is an entry of a menu, the same in the app's drop-down menus

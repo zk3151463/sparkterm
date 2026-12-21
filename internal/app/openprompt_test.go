@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // The questions before opening a large file or a program show its name

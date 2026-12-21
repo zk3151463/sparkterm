@@ -1,11 +1,15 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 func TestThemeSource(t *testing.T) {
@@ -23,6 +27,36 @@ func TestPlatformExposesRemoteFeaturesWithLocalDefault(t *testing.T) {
 	}
 	if !p.OpenLocalOnStartDefault {
 		t.Fatal("a fresh install does not default to a local terminal")
+	}
+	if p.Updates == nil {
+		t.Fatal("the in-app updater is not connected")
+	}
+}
+
+// TestUpdateChoices: the updater plugin reads the interval and automatic
+// checks from the saved settings at launch; without a settings file the
+// defaults apply.
+func TestUpdateChoices(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("SPARKTERM_DATA_DIR", dir)
+	def := settings.Default()
+	if iv, auto := updateChoices(); iv != time.Duration(def.UpdateIntervalHours)*time.Hour || auto != def.CheckUpdates {
+		t.Fatalf("defaults: %v %v", iv, auto)
+	}
+	s := settings.Default()
+	s.UpdateIntervalHours = 6
+	s.CheckUpdates = false
+	if err := settings.Save(filepath.Join(dir, "settings.json"), s); err != nil {
+		t.Fatal(err)
+	}
+	if iv, auto := updateChoices(); iv != 6*time.Hour || auto {
+		t.Fatalf("saved settings: %v %v", iv, auto)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte("not json"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if iv, auto := updateChoices(); iv != time.Duration(def.UpdateIntervalHours)*time.Hour || auto != def.CheckUpdates {
+		t.Fatalf("unreadable settings: %v %v", iv, auto)
 	}
 }
 

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 func TestInterruptedToolEmitsFinalCard(t *testing.T) {

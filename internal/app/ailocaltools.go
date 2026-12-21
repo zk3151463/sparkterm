@@ -9,10 +9,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/localfiles"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/localfiles"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 // localTools runs one pane's tools on this computer: the file tools over

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // marked is text with each span's bytes in brackets.

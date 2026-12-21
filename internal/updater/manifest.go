@@ -11,7 +11,7 @@ import (
 )
 
 // Repo is the GitHub repository SparkTerm's releases are published in.
-const Repo = "manke/sparkterm"
+const Repo = "zk3151463/sparkterm"
 
 // MaxManifestSize bounds a manifest read from the network.
 const MaxManifestSize = 1 << 20

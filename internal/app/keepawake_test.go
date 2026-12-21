@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/awake"
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/awake"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 // awakeHold is a system hold that says whether it is taken.

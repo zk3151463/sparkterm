@@ -5,7 +5,7 @@ import (
 	"runtime"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // altIsMeta tells whether Alt with a key sends Esc and the key, as xterm

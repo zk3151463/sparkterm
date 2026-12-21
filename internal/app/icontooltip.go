@@ -2,7 +2,7 @@ package app
 
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 // instantIconTooltip uses an overlay instead of MyGo's fixed 600ms delay.

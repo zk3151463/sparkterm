@@ -14,15 +14,17 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/transfer"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/app"
-	"github.com/manke/sparkterm/internal/awake"
-	"github.com/manke/sparkterm/internal/gtkfix"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/launch"
-	"github.com/manke/sparkterm/internal/macfix"
-	"github.com/manke/sparkterm/internal/netwatch"
-	"github.com/manke/sparkterm/internal/portable"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/app"
+	"github.com/zk3151463/sparkterm/internal/awake"
+	"github.com/zk3151463/sparkterm/internal/gtkfix"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/launch"
+	"github.com/zk3151463/sparkterm/internal/macfix"
+	"github.com/zk3151463/sparkterm/internal/netwatch"
+	"github.com/zk3151463/sparkterm/internal/portable"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/updater"
 )
 
 func themeSource(m theme.Mode) mygo.ThemeSource {
@@ -44,9 +46,10 @@ func platform() app.Platform {
 		Storage:        storage,
 		CacheDir:       cacheDir,
 		Secrets:        keychain.System{},
-		// No updater plugin is registered in this build, so the backend
-		// must stay nil: updater.MygoBackend panics without the plugin.
-		Updates:   nil,
+		// MyGo's native updater plugin (mygo.Use in main) checks the
+		// releases of the repository in mygo.json (updates.github) and
+		// verifies their signatures with updates.publicKey.
+		Updates:   updater.MygoBackend{},
 		SetTheme:  func(m theme.Mode) { mygo.Theme.SetSource(themeSource(m)) },
 		SetLocale: mygo.App.SetLocale,
 		OpenPath:  mygo.Shell.OpenPath,
@@ -147,6 +150,24 @@ func setupStorage() {
 
 func relaunch() { mygo.App.Relaunch(launch.RelaunchFlag) }
 
+// updateChoices reads the update settings the app saved: the interval
+// between automatic checks and whether automatic checks are on. The
+// updater plugin takes them once, when it is used at launch; the app
+// applies later changes with SetAutomaticChecks and on the next start for
+// the interval. A missing or unreadable settings file keeps the defaults.
+func updateChoices() (time.Duration, bool) {
+	def := settings.Default()
+	dir, err := storagePaths()
+	if err != nil || dir.DataDir == "" {
+		return time.Duration(def.UpdateIntervalHours) * time.Hour, def.CheckUpdates
+	}
+	s, err := settings.Load(filepath.Join(dir.DataDir, "settings.json"))
+	if err != nil {
+		return time.Duration(def.UpdateIntervalHours) * time.Hour, def.CheckUpdates
+	}
+	return time.Duration(s.UpdateIntervalHours) * time.Hour, s.CheckUpdates
+}
+
 func storagePaths() (app.StoragePaths, error) {
 	canonical, err := mygo.App.Path(mygo.PathUserData)
 	if err != nil {
@@ -199,7 +220,10 @@ func main() {
 	// The command line belongs to this launch and has now been consumed.
 	os.Args = os.Args[:1]
 	setupStorage()
-	// This local-only build has no release channel to check.
+	// The updater's interval is read once, at launch: a change in the
+	// settings applies on the next start.
+	updateInterval, updateAuto := updateChoices()
+	mygo.Use(updater.Plugin(updateInterval, updateAuto))
 	if runtime.GOOS == "darwin" {
 		mygo.App.SetMenu(appMenu())
 	}

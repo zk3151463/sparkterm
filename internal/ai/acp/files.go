@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/manke/sparkterm/internal/sftpsvc"
+	"github.com/zk3151463/sparkterm/internal/sftpsvc"
 )
 
 var (

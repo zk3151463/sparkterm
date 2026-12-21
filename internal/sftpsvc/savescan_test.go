@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // A save does not list the file's folder, however big: with

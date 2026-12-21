@@ -10,12 +10,12 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // TestSettingsNav: the settings' sidebar leads to every page, Back
@@ -95,8 +95,8 @@ func TestAboutLicenseLink(t *testing.T) {
 	tt.SetSize(1200, 1600)
 	a.openSettings(prefAbout)
 	tt.Frame()
-	mustClick(t, tt, "github.com/manke/sparkterm/blob/main/LICENSE")
-	if got := tt.OpenedURLs(); !slices.Equal(got, []string{"https://github.com/manke/sparkterm/blob/main/LICENSE"}) {
+	mustClick(t, tt, "github.com/zk3151463/sparkterm/blob/main/LICENSE")
+	if got := tt.OpenedURLs(); !slices.Equal(got, []string{"https://github.com/zk3151463/sparkterm/blob/main/LICENSE"}) {
 		t.Errorf("license opened %q", got)
 	}
 }

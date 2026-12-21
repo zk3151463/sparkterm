@@ -6,7 +6,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/manke/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/internal/vault"
 	"golang.org/x/crypto/chacha20poly1305"
 )
 

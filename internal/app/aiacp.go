@@ -15,12 +15,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/acp"
-	"github.com/manke/sparkterm/internal/ai/acp/detect"
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/policy"
-	"github.com/manke/sparkterm/internal/ai/remote"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/ai/acp"
+	"github.com/zk3151463/sparkterm/internal/ai/acp/detect"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/remote"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 // acpRuntime owns only this pane's process, SFTP subsystem and pool reference

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/xfer"
-	"github.com/manke/sparkterm/internal/xfer/xfertest"
-	"github.com/manke/sparkterm/internal/zmodem"
+	"github.com/zk3151463/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/xfer/xfertest"
+	"github.com/zk3151463/sparkterm/internal/zmodem"
 )
 
 // pipeStream is a shell whose other end a test drives as a server.

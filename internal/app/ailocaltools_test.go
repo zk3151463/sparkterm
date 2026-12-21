@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
 )
 
 // TestLocalPaneGetsFileTools: a local terminal's assistant reaches this

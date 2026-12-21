@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // Authorization runs off the UI thread; completed actions return through post.

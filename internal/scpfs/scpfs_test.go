@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/sshtest"
 	"github.com/pkg/sftp"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 func TestParseListing(t *testing.T) {

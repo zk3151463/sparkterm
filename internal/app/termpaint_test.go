@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // paintTarget is a terminal that takes no input.

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/manke/sparkterm/internal/layout"
+import "github.com/zk3151463/sparkterm/internal/layout"
 
 // askExternalClose puts the confirmation on a files pane with unsynced edits.
 func (a *App) askExternalClose(items []layout.Item, close func()) bool {

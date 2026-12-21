@@ -16,9 +16,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/sshconfig"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/sshconfig"
 	"golang.org/x/crypto/ssh"
 )
 

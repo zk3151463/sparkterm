@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/highlight"
-	"github.com/manke/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/highlight"
+	"github.com/zk3151463/sparkterm/internal/theme"
 )
 
 func TestRoundTrip(t *testing.T) {

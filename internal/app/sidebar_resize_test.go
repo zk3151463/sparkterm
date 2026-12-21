@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestSidebarResizeAndHide(t *testing.T) {

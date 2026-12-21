@@ -3,8 +3,8 @@ package app
 import (
 	"errors"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 // snippetStoreError identifies a failed persistence stage without exposing paths

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/portable"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/portable"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestStorageMoveErrorNamesWhereTheMoveWent(t *testing.T) {

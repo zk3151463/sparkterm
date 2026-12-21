@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/aiswitch"
-	"github.com/manke/sparkterm/internal/keychain"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/aiswitch"
+	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // fakeToolConfigured replaces which tools have a configuration file, which
@@ -688,14 +688,14 @@ func TestAISwitchRendersEachPlatformSeparately(t *testing.T) {
 			{
 				ConfigID: "deepseek", Tool: settings.AIToolOpenCode, Name: "DeepSeek",
 				BaseURL: "https://api.deepseek.com/v1", Secret: "sk-deepseek",
-				Models:  []aiswitch.Model{{ID: "deepseek-chat", Role: "Default"}},
-				Entry:   "deepseek", Current: true, Live: true,
+				Models: []aiswitch.Model{{ID: "deepseek-chat", Role: "Default"}},
+				Entry:  "deepseek", Current: true, Live: true,
 			},
 			{
 				ConfigID: "kimi", Tool: settings.AIToolOpenCode, Name: "Kimi For Coding",
 				BaseURL: "https://api.kimi.com/coding/v1", Secret: "sk-kimi",
-				Models:  []aiswitch.Model{{ID: "kimi-for-coding", Role: "Default"}},
-				Entry:   "kimi", Live: true,
+				Models: []aiswitch.Model{{ID: "kimi-for-coding", Role: "Default"}},
+				Entry:  "kimi", Live: true,
 			},
 		}
 	}

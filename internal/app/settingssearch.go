@@ -5,13 +5,13 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/ai/acp/detect"
-	"github.com/manke/sparkterm/internal/highlight"
-	"github.com/manke/sparkterm/internal/icons"
-	"github.com/manke/sparkterm/internal/migration"
-	"github.com/manke/sparkterm/internal/rdplaunch"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/ai/acp/detect"
+	"github.com/zk3151463/sparkterm/internal/highlight"
+	"github.com/zk3151463/sparkterm/internal/icons"
+	"github.com/zk3151463/sparkterm/internal/migration"
+	"github.com/zk3151463/sparkterm/internal/rdplaunch"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // The settings' search finds the pages and the settings on them by what

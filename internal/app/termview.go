@@ -14,12 +14,12 @@ import (
 
 	"github.com/egoist/mygo/transfer"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/highlight"
-	"github.com/manke/sparkterm/internal/keymap"
-	"github.com/manke/sparkterm/internal/session"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/internal/highlight"
+	"github.com/zk3151463/sparkterm/internal/keymap"
+	"github.com/zk3151463/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/vt"
 )
 
 // TerminalView is SparkTerm's own native terminal widget: it draws a

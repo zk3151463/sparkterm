@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/xfer"
-	"github.com/manke/sparkterm/internal/xfer/xfertest"
+	"github.com/zk3151463/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/xfer/xfertest"
 )
 
 func TestFind(t *testing.T) {

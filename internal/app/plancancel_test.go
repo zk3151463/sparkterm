@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
 )
 
 // While a download is planned the pane says so, with Cancel; canceled,

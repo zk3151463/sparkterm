@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 
 	sdk "github.com/coder/acp-go-sdk"
 )

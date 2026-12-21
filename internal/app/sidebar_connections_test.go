@@ -3,8 +3,8 @@ package app
 import (
 	"testing"
 
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/internal/session"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/session"
 )
 
 func TestSidebarLiveConnections(t *testing.T) {

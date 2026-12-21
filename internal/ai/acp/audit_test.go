@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // failAudit is an audit log whose open (prep) or append (rec) fails.

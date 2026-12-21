@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/xfer"
 )
 
 // marker is a transfer in what the shell prints: it starts at "<<X>>"

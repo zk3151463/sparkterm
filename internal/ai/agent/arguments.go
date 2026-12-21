@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 // toolArguments validates the declared tool contract before path resolution,

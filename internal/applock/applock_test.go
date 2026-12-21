@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/vault"
+	"github.com/zk3151463/sparkterm/internal/vault"
 )
 
 // cheap derives fast, for tests.

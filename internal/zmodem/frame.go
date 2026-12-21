@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/manke/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/xfer"
 )
 
 // The bytes that frame ZMODEM.

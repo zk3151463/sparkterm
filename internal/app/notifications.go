@@ -6,7 +6,7 @@ import (
 	"log"
 
 	"github.com/egoist/mygo/i18n"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // Notification is a desktop notification. An empty ID makes it unique;

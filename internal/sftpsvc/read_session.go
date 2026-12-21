@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/manke/sparkterm/internal/scpfs"
 	"github.com/pkg/sftp"
+	"github.com/zk3151463/sparkterm/internal/scpfs"
 )
 
 var ErrOperationsBusy = errors.New("sftp: too many pending operations")

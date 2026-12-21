@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/internal/xfer"
 )
 
 // version is the trzsz version this client says it is.

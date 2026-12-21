@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/manke/sparkterm/internal/ai/llm"
-	"github.com/manke/sparkterm/internal/ai/policy"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/policy"
 )
 
 // MaxToolCalls is how many tool calls one turn runs before it pauses, for a

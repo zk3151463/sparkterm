@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/keychain"
 )
 
 type unreadableSealer struct {

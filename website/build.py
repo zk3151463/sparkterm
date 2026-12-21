@@ -38,11 +38,11 @@ import og
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-REPOSITORY = "manke/sparkterm"
+REPOSITORY = "zk3151463/sparkterm"
 GITHUB = f"https://github.com/{REPOSITORY}"
-AUTHOR = "https://github.com/manke"
+AUTHOR = "https://github.com/zk3151463"
 LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
-DEFAULT_BASE_URL = "https://manke.github.io/sparkterm"
+DEFAULT_BASE_URL = "https://zk3151463.github.io/sparkterm"
 
 
 @dataclass(frozen=True)
@@ -562,7 +562,7 @@ class Site:
         graph = [
             {"@type": "WebSite", "@id": f"{root}#website", "url": root, "name": "SparkTerm",
              "inLanguage": [l.code for l in LANGS], "publisher": {"@id": f"{AUTHOR}#person"}},
-            {"@type": "Person", "@id": f"{AUTHOR}#person", "name": "Manke", "url": AUTHOR},
+            {"@type": "Person", "@id": f"{AUTHOR}#person", "name": "zk3151463", "url": AUTHOR},
             app,
             {"@type": "WebPage", "@id": f"{url}#webpage", "url": url, "name": title, "description": desc,
              "inLanguage": lang.code, "isPartOf": {"@id": f"{root}#website"}, "about": {"@id": f"{root}#software"},

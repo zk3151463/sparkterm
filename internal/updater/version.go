@@ -1,7 +1,7 @@
 // Package updater is SparkTerm's update client. Releases are published as
 // MyGo publishes them on GitHub Releases: a signed archive per platform
 // with a manifest, update-<os>-<arch>.json, in the latest release of
-// manke/sparkterm. Installing goes through mygo.Updater, which checks the
+// zk3151463/sparkterm. Installing goes through mygo.Updater, which checks the
 // Ed25519 signature against the public key built into the app.
 package updater
 

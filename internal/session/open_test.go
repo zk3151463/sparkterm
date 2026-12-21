@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/serial"
+	"github.com/zk3151463/sparkterm/internal/serial"
 )
 
 // TestTelnetOpener: a Telnet session dials its address and shows what

@@ -7,7 +7,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/app"
+	"github.com/zk3151463/sparkterm/internal/app"
 )
 
 // openWith lets the user choose the app that opens path: the system's

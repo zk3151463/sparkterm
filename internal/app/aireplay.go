@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/manke/sparkterm/internal/ai/agent"
-	"github.com/manke/sparkterm/internal/ai/llm"
+	"github.com/zk3151463/sparkterm/internal/ai/agent"
+	"github.com/zk3151463/sparkterm/internal/ai/llm"
 )
 
 // An agent that does not remember a conversation the pane shows, as an

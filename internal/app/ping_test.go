@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/assets"
 )
 
 // TestPingHosts: the hosts are measured only when asked, those reached

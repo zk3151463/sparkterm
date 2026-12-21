@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/backup"
+	"github.com/zk3151463/sparkterm/internal/backup"
 )
 
 // The example credentials of the AWS documentation.

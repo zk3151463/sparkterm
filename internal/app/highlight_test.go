@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/highlight"
-	"github.com/manke/sparkterm/internal/theme"
-	"github.com/manke/sparkterm/internal/vt"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/highlight"
+	"github.com/zk3151463/sparkterm/internal/theme"
+	"github.com/zk3151463/sparkterm/internal/vt"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // TestHighlightPaint: a frame colors the keywords of the output in the

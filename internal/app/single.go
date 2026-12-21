@@ -4,8 +4,8 @@ import (
 	"errors"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/manke/sparkterm/internal/layout"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 // A tab has at most one files pane and one AI pane. Opening either on a

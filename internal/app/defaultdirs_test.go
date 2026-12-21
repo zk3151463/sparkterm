@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/sshtest"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/sshtest"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func TestHostDefaultDirs(t *testing.T) {

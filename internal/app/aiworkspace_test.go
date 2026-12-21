@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/manke/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/assets"
 )
 
 func TestGitBranch(t *testing.T) {
@@ -73,7 +73,7 @@ func TestRecentCommands(t *testing.T) {
 		"\x1b[32muser@pc\x1b[0m:~$ git status",
 		"On branch main",
 		"\x1b[32muser@pc\x1b[0m:~$ go test ./internal/app",
-		"ok  github.com/manke/sparkterm/internal/app",
+		"ok  github.com/zk3151463/sparkterm/internal/app",
 		"PS C:\\work> dir",
 		"Directory: C:\\work",
 	}, "\r\n")

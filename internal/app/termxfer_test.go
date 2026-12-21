@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/manke/sparkterm/internal/assets"
-	"github.com/manke/sparkterm/internal/settings"
-	"github.com/manke/sparkterm/internal/xfer"
-	"github.com/manke/sparkterm/locales"
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/xfer"
+	"github.com/zk3151463/sparkterm/locales"
 )
 
 func writeFile(t *testing.T, p, data string) {
