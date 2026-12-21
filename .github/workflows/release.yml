@@ -31,6 +31,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       tag: ${{ steps.v.outputs.tag }}
+      skip: ${{ steps.v.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the version, the release and required signing secrets
@@ -54,22 +55,29 @@ jobs:
             echo "::error::$GITHUB_REF_NAME does not match mygo.json version $version (expected tag $tag)."
             exit 1
           fi
+          missing=""
           for name in MYGO_UPDATER_PRIVATE_KEY MACOS_CERTIFICATE_P12_BASE64 MACOS_CERTIFICATE_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER_ID; do
             if [ -z "${!name}" ]; then
-              echo "::error::Required secret $name is not set; see .github/RELEASING.md"
-              exit 1
+              missing="$missing $name"
             fi
           done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$missing" ]; then
+            echo "::notice::Signing secrets are not configured ($missing); skipping the signed release build. Publish with scripts/package.sh --release instead."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 &&
             [ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" != true ]; then
             echo "::error::Release $tag is already published; refusing to replace its assets."
             exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   release-notes:
     needs: preflight
+    if: needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.preflight.outputs.version }}
@@ -110,6 +118,7 @@ jobs:
   # workflow's failed jobs.
   ci-gate:
     needs: preflight
+    if: needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -145,6 +154,7 @@ jobs:
 
   build:
     needs: [preflight, release-notes]
+    if: needs.preflight.outputs.skip != 'true'
     name: build ${{ matrix.goos }}/${{ matrix.goarch }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -231,6 +241,7 @@ jobs:
   # is made as a draft with all of them, then published as latest.
   publish:
     needs: [preflight, release-notes, ci-gate, build]
+    if: needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
