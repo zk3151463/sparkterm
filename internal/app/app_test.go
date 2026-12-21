@@ -38,9 +38,6 @@ func newTestAppIn(t *testing.T, dir string) (*App, *ui.Tester) {
 	t.Cleanup(a.Close)
 	a.Start()
 	a.withSecrets(nil)
-	// Tests of the hosts' sidebar start in its SSH view; the local
-	// terminals view is the app's default and tested on its own.
-	a.sideMode = sideSSH
 	tt := ui.NewTester(a.View, 1200, 760)
 	tt.SetLocale("en")
 	tt.Frame()

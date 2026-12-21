@@ -428,9 +428,6 @@ type App struct {
 	sug         *suggestState // what the terminals complete from
 	listAsk     int           // the pane whose path list its shortcut asked for, 0 none
 	selected    string        // host chosen in the sidebar
-	// sideMode is the sidebar's view: local terminals first, SSH hosts as
-	// the secondary choice.
-	sideMode    sidebarMode
 	search      string
 	searchFocus bool // the search, its field or button, takes the focus next frame
 	searchOpen  bool // the search shows its field across the toolbar

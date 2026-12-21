@@ -1,21 +1,14 @@
 package app
 
 import (
+	"sort"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/manke/sparkterm/internal/assets"
 	"github.com/manke/sparkterm/internal/icons"
 	"github.com/manke/sparkterm/internal/settings"
 	"github.com/manke/sparkterm/internal/theme"
 	"github.com/manke/sparkterm/locales"
-)
-
-// sidebarMode is the sidebar's view: local terminals (the default) or
-// the hosts, SSH and the other remote features, as the secondary choice.
-type sidebarMode int
-
-const (
-	sideLocal sidebarMode = iota
-	sideSSH
 )
 
 // sidebarProfiles are the saved local terminals the sidebar shows, by
@@ -31,80 +24,37 @@ func (a *App) sidebarProfiles(query string) map[string][]settings.Profile {
 	return out
 }
 
-// localSidebarGroups are the project groups the local view shows: every
-// group of the sidebar, or while searching only those holding a matching
-// local terminal.
-func (a *App) localSidebarGroups(profiles map[string][]settings.Profile, query string) []string {
-	all := a.allGroups()
-	if query == "" {
-		return all
+// mergeProfileGroups adds the groups only local terminal profiles name to
+// the groups hosts found, so that a project with only local terminals
+// still shows its folder.
+func mergeProfileGroups(groups []string, profiles map[string][]settings.Profile) []string {
+	seen := make(map[string]bool, len(groups))
+	for _, g := range groups {
+		seen[g] = true
 	}
-	keep := map[string]bool{}
-	for g := range profiles {
-		for ; g != "" && !keep[g]; g = assets.GroupParent(g) {
-			keep[g] = true
-		}
-	}
-	out := make([]string, 0, len(all))
-	for _, g := range all {
-		if keep[g] {
-			out = append(out, g)
-		}
-	}
-	return out
-}
-
-// localGroupTree is a project group of the local view: its header, then
-// while it is open its subgroups, its local terminals and a last row
-// that creates another local terminal in the group.
-func (a *App) localGroupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g string, groups []string, profiles map[string][]settings.Profile, gap bool) {
-	var subs []string
-	count := 0
-	for _, sub := range groups {
-		if assets.GroupParent(sub) == g {
-			subs = append(subs, sub)
-		}
-		if assets.InGroupTree(sub, g) {
-			count += len(profiles[sub])
-		}
-	}
-	open := a.section("g:" + g)
-	sec := ui.Column(c.Key("s:g:"+g)).Gap(theme.Space(0.5)).Shrink(0)
-	if gap {
-		sec.Margin(theme.Space(3), 0, 0, 0)
-	}
-	sec.Children(func() {
-		a.groupHead(c, m, tok, g, count, open, m.NewLocalTerminalInGroup(), func() {
-			a.openProfileForm(nil, g)
-		})
-		if !*open {
+	var add func(string)
+	add = func(g string) {
+		g = assets.CleanGroup(g)
+		if g == "" || seen[g] {
 			return
 		}
-		locals := profiles[g]
-		n, i := len(subs)+len(locals)+1, 0
-		branch := func(key string, fn func()) {
-			i++
-			first, last := i == 1, i == n
-			ui.Column(c.Key(key)).PaddingStart(groupIndent).Shrink(0).
-				DrawOver(func(p *ui.Painter, r ui.Rect) { groupGuide(p, r, tok, first, last) }).Children(fn)
+		if p := assets.GroupParent(g); p != "" {
+			add(p)
 		}
-		for _, sub := range subs {
-			branch("b:g:"+sub, func() { a.localGroupTree(c, m, tok, sub, groups, profiles, false) })
+		seen[g] = true
+		groups = append(groups, g)
+	}
+	keys := make([]string, 0, len(profiles))
+	for g := range profiles {
+		if g != "" {
+			keys = append(keys, g)
 		}
-		for _, p := range locals {
-			branch("b:p:"+p.ID, func() { a.profileItem(c, m, p, "") })
-		}
-		// A clickable row inside the group creates a local terminal in it.
-		branch("b:pnew", func() {
-			key := "pnew:" + g
-			it := ui.SidebarItem(c.Key(key), key, icons.Add.SVG, a.pv(m.NewLocalTerminal()))
-			it.TextColor(tok.TextMuted)
-			if it.Clicked() {
-				a.openProfileForm(nil, g)
-			}
-		})
-	})
-	a.groupMenu(c, m, tok, sec, g)
+	}
+	sort.Strings(keys)
+	for _, g := range keys {
+		add(g)
+	}
+	return groups
 }
 
 // profileTip is a local terminal's tooltip: its folder, and the shell it

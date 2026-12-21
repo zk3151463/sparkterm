@@ -46,22 +46,20 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 		sec.Margin(theme.Space(3), 0, 0, 0)
 	}
 	sec.Children(func() {
-		addLabel := m.NewLocalTerminalInGroup()
-		onAdd := func() { a.openProfileForm(nil, g) }
-		if a.sideMode == sideSSH {
-			addLabel = m.NewHostInGroup()
-			onAdd = func() {
-				a.openEditor(nil)
-				a.form.group = g
-			}
-		}
-		a.groupHead(c, m, tok, g, count, open, addLabel, onAdd)
+		a.groupHead(c, m, tok, g, count, open, m.NewLocalTerminalInGroup(), func() {
+			a.openProfileForm(nil, g)
+		})
 		if !*open {
 			return
 		}
 		hosts := byGroup[g]
 		locals := profiles[g]
-		n, i := max(len(subs)+len(locals)+len(hosts), 1), 0
+		empty := len(subs)+len(locals)+len(hosts) == 0
+		extra := 1
+		if empty {
+			extra = 2
+		}
+		n, i := len(subs)+len(locals)+len(hosts)+extra, 0
 		branch := func(key string, fn func()) {
 			i++
 			first, last := i == 1, i == n
@@ -78,11 +76,20 @@ func (a *App) groupTree(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 		for _, h := range hosts {
 			branch("b:h:"+h.ID, func() { a.hostItem(c, m, h, "") })
 		}
-		if len(subs)+len(locals)+len(hosts) == 0 {
+		if empty {
 			branch("b:empty", func() {
 				ui.Text(c, m.EmptyGroup()).FontSize(theme.Caption).TextColor(tok.TextMuted).Padding(theme.Space(2))
 			})
 		}
+		// A clickable row inside the group creates a local terminal in it.
+		branch("b:pnew", func() {
+			key := "pnew:" + g
+			it := ui.SidebarItem(c.Key(key), key, icons.Add.SVG, a.pv(m.NewLocalTerminal()))
+			it.TextColor(tok.TextMuted)
+			if it.Clicked() {
+				a.openProfileForm(nil, g)
+			}
+		})
 	})
 	a.groupMenu(c, m, tok, sec, g)
 }
@@ -107,7 +114,7 @@ func (a *App) groupHead(c *ui.Context, m locales.Messages, tok theme.Tokens, g s
 			arrow = icons.GroupOpen
 		}
 		ui.Icon(c, arrow.SVG).Size(14, 14).Shrink(0).TextColor(tok.TextMuted)
-		if a.multi.on && a.sideMode == sideSSH {
+		if a.multi.on {
 			pickBox(c, "pick", assets.GroupLeaf(g), a.groupPick(g), func(on bool) { a.pickGroup(g, on) })
 		}
 		groupGlyph(c, tok, a.store.GroupLook(g), 16)
@@ -151,24 +158,17 @@ func groupGuide(p *ui.Painter, r ui.Rect, tok theme.Tokens, first, last bool) {
 // groups dropped on it.
 func (a *App) groupMenu(c *ui.Context, m locales.Messages, tok theme.Tokens, sec ui.Element, g string) {
 	a.contextMenu(sec, func() []menuEntry {
-		var out []menuEntry
-		if a.sideMode == sideLocal {
-			out = append(out, menuEntry{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }})
-		} else {
-			out = append(out,
-				menuEntry{Icon: icons.Add, Label: m.NewHostInGroup(), Do: func() {
-					a.openEditor(nil)
-					a.form.group = g
-				}},
-				menuEntry{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }},
-			)
-		}
-		return append(out,
-			menuEntry{Icon: icons.NewFolder, Label: m.NewSubgroup(), Do: func() { a.openSubgroupForm(g) }},
-			menuEntry{Icon: icons.Edit, Label: m.EditGroup(), Do: func() { a.openGroupForm(g, "") }},
+		return []menuEntry{
+			{Icon: icons.LocalShell, Label: m.NewLocalTerminalInGroup(), Do: func() { a.openProfileForm(nil, g) }},
+			{Icon: icons.Add, Label: m.NewHostInGroup(), Do: func() {
+				a.openEditor(nil)
+				a.form.group = g
+			}},
+			{Icon: icons.NewFolder, Label: m.NewSubgroup(), Do: func() { a.openSubgroupForm(g) }},
+			{Icon: icons.Edit, Label: m.EditGroup(), Do: func() { a.openGroupForm(g, "") }},
 			menuSep,
-			menuEntry{Icon: icons.Delete, Label: m.DeleteGroup(), Danger: true, Do: func() { a.groupDelete, a.groupDeleting = g, true }},
-		)
+			{Icon: icons.Delete, Label: m.DeleteGroup(), Danger: true, Do: func() { a.groupDelete, a.groupDeleting = g, true }},
+		}
 	})
 	a.groupDragDrop(c, m, tok, sec, g)
 }
@@ -312,12 +312,6 @@ func groupMoveError(m locales.Messages, err error) string {
 // Include sections hidden by search, but ignore stale state of deleted groups.
 func (a *App) sidebarSectionKeys() []string {
 	var keys []string
-	if a.sideMode == sideLocal {
-		for _, g := range a.allGroups() {
-			keys = append(keys, "g:"+g)
-		}
-		return keys
-	}
 	for _, g := range a.store.Groups() {
 		keys = append(keys, "g:"+g)
 	}
