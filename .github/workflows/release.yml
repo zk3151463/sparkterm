@@ -40,6 +40,7 @@ jobs:
       skip: ${{ steps.v.outputs.skip }}
       sign: ${{ steps.v.outputs.sign }}
       macos: ${{ steps.v.outputs.macos }}
+      matrix: ${{ steps.v.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the version, the release and available signing secrets
@@ -75,10 +76,18 @@ jobs:
             if [ -z "${!name}" ]; then mac_missing="$mac_missing $name"; fi
           done
           if [ "$sign" = true ] && [ -z "$mac_missing" ]; then macos=true; fi
+          # Build the platform matrix here as a single line: job-level `if`
+          # cannot read `matrix`, and GITHUB_OUTPUT values must be one line.
+          matrix='{"include":[{"os":"ubuntu-latest","goos":"linux","goarch":"amd64"},{"os":"ubuntu-24.04-arm","goos":"linux","goarch":"arm64"},{"os":"windows-latest","goos":"windows","goarch":"amd64"},{"os":"windows-11-arm","goos":"windows","goarch":"arm64"}'
+          if [ "$macos" = true ]; then
+            matrix+=',{"os":"macos-latest","goos":"darwin","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":"amd64"}'
+          fi
+          matrix+=']}'
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sign=$sign" >> "$GITHUB_OUTPUT"
           echo "macos=$macos" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "skip=false" >> "$GITHUB_OUTPUT"
           if [ "$sign" != true ]; then
             echo "::notice::MYGO_UPDATER_PRIVATE_KEY is not configured: publishing unsigned Windows/Linux builds without update manifests; installed apps will not see this release."
@@ -171,19 +180,12 @@ jobs:
 
   build:
     needs: [preflight, release-notes]
-    if: needs.preflight.outputs.skip != 'true' && (needs.preflight.outputs.macos == 'true' || matrix.goos != 'darwin')
+    if: needs.preflight.outputs.skip != 'true'
     name: build ${{ matrix.goos }}/${{ matrix.goarch }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-latest, goos: linux, goarch: amd64 }
-          - { os: ubuntu-24.04-arm, goos: linux, goarch: arm64 }
-          - { os: windows-latest, goos: windows, goarch: amd64 }
-          - { os: windows-11-arm, goos: windows, goarch: arm64 }
-          - { os: macos-latest, goos: darwin, goarch: arm64 }
-          - { os: macos-latest, goos: darwin, goarch: amd64 }
+      matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
     defaults:
       run:
         shell: bash
