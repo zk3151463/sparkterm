@@ -158,8 +158,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 1 170); do
-            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" |
-              jq --arg tag "$TAG" '[.workflow_runs[] | select(.head_branch == $tag) | {status, conclusion, html_url}]')"
+            # gh api can transiently return an empty body on a flaky network;
+            # treat that as "try again" instead of failing the gate.
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" 2>/dev/null |
+              jq -r --arg tag "$TAG" '[.workflow_runs[]? | select(.head_branch == $tag) | {status, conclusion, html_url}]' 2>/dev/null)" || runs=""
+            if [ -z "$runs" ]; then
+              sleep 30
+              continue
+            fi
             if jq -e 'any(.[]; .conclusion == "success")' <<<"$runs" >/dev/null; then
               echo "CI passed for $TAG"
               exit 0
