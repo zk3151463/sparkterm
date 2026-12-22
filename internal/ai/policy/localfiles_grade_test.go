@@ -1,7 +1,9 @@
 package policy
 
 import (
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -12,6 +14,20 @@ import (
 func TestLocalFileToolsGraded(t *testing.T) {
 	eng := NewEngine()
 	home := t.TempDir()
+	// t.TempDir on Linux lives under /tmp, where write_file is deliberately
+	// graded Low for a new file. Use a home outside it, as a real home is,
+	// so the write is graded for what it is.
+	if toSlash(home) == "/tmp" || strings.HasPrefix(toSlash(home), "/tmp/") {
+		if f, err := os.CreateTemp("", "sparkterm-home-"); err == nil {
+			f.Close()
+			os.Remove(f.Name())
+			home = f.Name() + "-home"
+			if err := os.Mkdir(home, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { os.RemoveAll(home) })
+		}
+	}
 	proj := filepath.Join(home, "proj")
 	scope := Scope{Home: home, Sandbox: proj, WritableRoots: []string{home}}
 	inside := filepath.Join(proj, "a.txt")
