@@ -141,6 +141,7 @@ func (a *App) profileEntriesFor(m locales.Messages, p settings.Profile) []menuEn
 	pp := p
 	return []menuEntry{
 		{Icon: icons.Run, Label: m.LocalTerminalOpen(), Do: func() { a.openProfileByID(m, p.ID) }},
+		{Icon: icons.Copy, Label: m.DuplicateTerminal(), Do: func() { a.duplicateProfileTerminal(m, p.ID) }},
 		menuSep,
 		{Icon: icons.MoveTo, Label: m.MoveToGroup(), Sub: groups},
 		{Icon: icons.Edit, Label: m.Edit(), Do: func() { a.openProfileForm(&pp, pp.Group) }},

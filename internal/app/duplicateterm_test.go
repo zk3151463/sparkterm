@@ -1,0 +1,162 @@
+package app
+
+import (
+	"testing"
+
+	"github.com/zk3151463/sparkterm/internal/assets"
+	"github.com/zk3151463/sparkterm/internal/layout"
+	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/locales"
+)
+
+// TestDuplicateTerminalLocal: a copy of a local shell starts a second
+// terminal in the folder the first one is in, not in its starting folder.
+func TestDuplicateTerminalLocal(t *testing.T) {
+	withShells(t, threeShells...)
+	a, _ := newTestApp(t)
+	id, err := a.OpenLocalTerminal()
+	src := shellPane(t, a, id, err)
+	src.cwd = "/work/project"
+
+	copyID, err := a.duplicateTerminal(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := shellPane(t, a, copyID, err)
+	if copyID == id {
+		t.Fatal("the duplicate reused the source pane")
+	}
+	if dst.host.ID != src.host.ID {
+		t.Fatalf("copy runs %q, want %q", dst.host.ID, src.host.ID)
+	}
+	if got := dst.s.Dir(); got != "/work/project" {
+		t.Errorf("copy starts in %q, want /work/project", got)
+	}
+}
+
+// TestDuplicateTerminalProfile: a copy keeps the profile's shell and
+// environment, but starts in the folder the open terminal reached.
+func TestDuplicateTerminalProfile(t *testing.T) {
+	withShells(t, threeShells...)
+	a, _ := newTestApp(t)
+	p, err := a.SaveProfile(settings.Profile{
+		Name: "work", Shell: "gitbash", Dir: "/start", Env: []string{"SPARK=1"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := a.openProfileAt(p, p.Dir, false)
+	src := shellPane(t, a, id, err)
+	src.cwd = "/work/current"
+
+	copyID, err := a.duplicateTerminal(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := shellPane(t, a, copyID, err)
+	if dst.profileID != p.ID {
+		t.Errorf("copy remembers profile %q, want %q", dst.profileID, p.ID)
+	}
+	if dst.host.ID != localID+"gitbash" {
+		t.Errorf("copy runs %q, want the profile's shell", dst.host.ID)
+	}
+	if got := dst.s.Dir(); got != "/work/current" {
+		t.Errorf("copy starts in %q, want /work/current", got)
+	}
+}
+
+// TestDuplicateTerminalSSH: a copy of an SSH terminal is a fresh shell in
+// its folder, not an attach to the host's tmux session.
+func TestDuplicateTerminalSSH(t *testing.T) {
+	a, _ := newTestApp(t)
+	h, err := a.store.Add(assets.Host{
+		Name: "web", Address: "127.0.0.1", Port: 1, User: "u",
+		TerminalDir: "~/start", Tmux: "work", Startup: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, err := a.makeConnIn(h.ID, layout.Terminal, 0, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src.cwd = "/srv/app"
+
+	copyID, err := a.duplicateTerminal(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := shellPane(t, a, copyID, err)
+	if dst.host.ID != h.ID {
+		t.Errorf("copy runs on %q, want %q", dst.host.ID, h.ID)
+	}
+	if got := dst.s.Dir(); got != "/srv/app" {
+		t.Errorf("copy starts in %q, want /srv/app", got)
+	}
+	if dst.start == nil || dst.start.dir != "/srv/app" || dst.start.host != "" {
+		t.Errorf("copy's shell start is %+v, want dir /srv/app and no tmux", dst.start)
+	}
+}
+
+// TestDuplicateTerminalFromSidebar: a host's sidebar action copies the
+// terminal already open on it; when none is open it opens a normal one.
+func TestDuplicateTerminalFromSidebar(t *testing.T) {
+	a, _ := newTestApp(t)
+	h, err := a.store.Add(assets.Host{Name: "web", Address: "127.0.0.1", Port: 1, User: "u"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, err := a.makeConnIn(h.ID, layout.Terminal, 0, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src.cwd = "/srv/here"
+
+	copyID, err := a.DuplicateTerminal(h.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := shellPane(t, a, copyID, err).s.Dir(); got != "/srv/here" {
+		t.Errorf("sidebar copy starts in %q, want /srv/here", got)
+	}
+	other, err := a.store.Add(assets.Host{Name: "db", Address: "127.0.0.2", Port: 1, User: "u", TerminalDir: "~/db"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plainID, err := a.DuplicateTerminal(other.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := shellPane(t, a, plainID, err).s.Dir(); got != "~/db" {
+		t.Errorf("copy of a host with no open terminal starts in %q, want ~/db", got)
+	}
+}
+
+// TestDuplicateProfileTerminalFromSidebar: a saved local terminal's
+// sidebar action copies the folder of an open one, and falls back to the
+// saved folder when none is open.
+func TestDuplicateProfileTerminalFromSidebar(t *testing.T) {
+	withShells(t, threeShells...)
+	a, _ := newTestApp(t)
+	dir := t.TempDir()
+	p, err := a.SaveProfile(settings.Profile{Name: "work", Dir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := locales.In("en")
+	a.duplicateProfileTerminal(m, p.ID)
+	if got := shellPane(t, a, a.profileTerminal(p.ID).id, nil).s.Dir(); got != dir {
+		t.Errorf("first open starts in %q, want %q", got, dir)
+	}
+	a.profileTerminal(p.ID).cwd = "/work/now"
+	a.duplicateProfileTerminal(m, p.ID)
+	var found bool
+	for _, cn := range a.conns {
+		if cn.profileID == p.ID && cn.s.Dir() == "/work/now" {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("the sidebar did not copy the open terminal's folder")
+	}
+}

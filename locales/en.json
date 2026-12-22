@@ -34,6 +34,7 @@
   "ungrouped": "Ungrouped",
   "newHost": "New Host",
   "cloneHost": "Clone as New Host…",
+  "duplicateTerminal": "Duplicate Terminal",
   "editHost": "Edit Host",
   "deleteHost": "Delete Host",
   "deleteForward": "Delete Port Forward",

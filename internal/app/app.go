@@ -267,6 +267,9 @@ type conn struct {
 	// after it is saved as a host, so that what was typed for it goes
 	// when its last pane closes
 	temp string
+	// profileID is the saved local terminal this pane was opened from,
+	// so that duplicating it keeps that terminal's shell and environment.
+	profileID string
 	// termNo is this pane's number among the host's terminal panes, in
 	// the order they were opened, from 1. It stays until the pane
 	// closes. A freed number is not reused while any other terminal pane
@@ -1323,11 +1326,13 @@ func (a *App) makeConnIn(hostID string, kind layout.Kind, link int, dir string) 
 	}
 	if kind == layout.Terminal {
 		opts.Dir = h.TerminalDir
-		if isLocal(h.ID) {
+		// dir overrides the host's start folder: a local profile and a
+		// duplicated terminal both open where they were asked to.
+		if dir != "" {
 			opts.Dir = dir
 		}
 		if !opts.Local && !isStream(h) {
-			c.start = &shellStart{host: h.Tmux, dir: h.TerminalDir, startup: h.Startup}
+			c.start = &shellStart{host: h.Tmux, dir: opts.Dir, startup: h.Startup}
 			opts.Start = a.shellStartCmd(c)
 		}
 	}

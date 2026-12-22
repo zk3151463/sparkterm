@@ -213,14 +213,9 @@ func (a *App) OpenProfile(id string) (int, error) {
 	if !ok {
 		return 0, errNoProfile
 	}
-	shell := a.profileShell(p)
-	dir := a.profileDir(p)
-	paneID, err := a.openProfileShell(shell, dir, p.Env)
+	paneID, err := a.openProfileAt(p, a.profileDir(p), true)
 	if err != nil {
 		return 0, err
-	}
-	if run := strings.TrimSpace(p.Run); run != "" {
-		a.runWhenReady(paneID, run)
 	}
 	s := a.settings
 	s.LastProfile = id

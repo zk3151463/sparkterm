@@ -377,6 +377,16 @@ func (msgs Messages) CloneHost() string {
 	return Catalog.Format(msgs.locale, "cloneHost", nil)
 }
 
+// DuplicateTerminal says "Duplicate Terminal"
+// in the language the app shows.
+func DuplicateTerminal() string { return In(i18n.Locale()).DuplicateTerminal() }
+
+// DuplicateTerminal says "Duplicate Terminal"
+// in the language of msgs.
+func (msgs Messages) DuplicateTerminal() string {
+	return Catalog.Format(msgs.locale, "duplicateTerminal", nil)
+}
+
 // EditHost says "Edit Host"
 // in the language the app shows.
 func EditHost() string { return In(i18n.Locale()).EditHost() }

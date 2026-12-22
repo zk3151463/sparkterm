@@ -422,6 +422,11 @@ func (a *App) hostEntries(m locales.Messages, h assets.Host) []menuEntry {
 		// A way in should the host's startup commands keep its shell from starting.
 		connect = append(connect, menuEntry{Icon: icons.Terminal, Label: m.ConnectWithoutStartup(), Do: func() { a.ConnectWithoutStartup(h.ID) }})
 	}
+	if h.SSH() || isStream(h) {
+		// Another terminal on this host, in the folder of the one already
+		// open, so there is no need to change to it again.
+		connect = append(connect, menuEntry{Icon: icons.Copy, Label: m.DuplicateTerminal(), Do: func() { a.duplicateHostTerminal(m, h.ID) }})
+	}
 	return append(connect, []menuEntry{
 		{Icon: icons.SplitRight, Label: m.SplitRight(), Disabled: noTab || sysDesktop, Do: beside(func(at openAt) { a.Connect(h.ID, at) })},
 		{Icon: icons.Folder, Label: m.OpenFiles(), Disabled: noSSH, Do: func() { a.OpenFiles(h.ID, openAt{}, nil) }},

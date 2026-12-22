@@ -34,6 +34,7 @@
   "ungrouped": "グループなし",
   "newHost": "新しいホスト",
   "cloneHost": "新しいホストとして複製…",
+  "duplicateTerminal": "端末を複製",
   "editHost": "ホストを編集",
   "deleteHost": "ホストを削除",
   "deleteForward": "ポート転送を削除",
