@@ -35,6 +35,7 @@
   "newHost": "新建主機",
   "cloneHost": "複製為新主機…",
   "duplicateTerminal": "複製終端機",
+  "duplicateTerminalCopy": "{name} 副本",
   "editHost": "編輯主機",
   "deleteHost": "刪除主機",
   "deleteForward": "刪除連接埠轉發",

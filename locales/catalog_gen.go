@@ -387,6 +387,16 @@ func (msgs Messages) DuplicateTerminal() string {
 	return Catalog.Format(msgs.locale, "duplicateTerminal", nil)
 }
 
+// DuplicateTerminalCopy says "{name} copy"
+// in the language the app shows.
+func DuplicateTerminalCopy(name string) string { return In(i18n.Locale()).DuplicateTerminalCopy(name) }
+
+// DuplicateTerminalCopy says "{name} copy"
+// in the language of msgs.
+func (msgs Messages) DuplicateTerminalCopy(name string) string {
+	return Catalog.Format(msgs.locale, "duplicateTerminalCopy", map[string]any{"name": name})
+}
+
 // EditHost says "Edit Host"
 // in the language the app shows.
 func EditHost() string { return In(i18n.Locale()).EditHost() }

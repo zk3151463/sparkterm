@@ -29,10 +29,10 @@ type Profile struct {
 // ErrProfileName is a profile without a name.
 var ErrProfileName = errors.New("settings: a profile needs a name")
 
-// maxProfileName and maxProfileRun bound what a profile may hold, so a
+// MaxProfileName and maxProfileRun bound what a profile may hold, so a
 // pasted blob cannot become one.
 const (
-	maxProfileName = 80
+	MaxProfileName = 80
 	maxProfileRun  = 4096
 	maxProfileEnv  = 64
 )
@@ -46,7 +46,7 @@ func (p Profile) Normalize() (Profile, error) {
 	if p.Name == "" {
 		return p, ErrProfileName
 	}
-	if len([]rune(p.Name)) > maxProfileName {
+	if len([]rune(p.Name)) > MaxProfileName {
 		return p, errors.New("settings: the profile name is too long")
 	}
 	p.Shell = strings.TrimSpace(p.Shell)

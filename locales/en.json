@@ -35,6 +35,7 @@
   "newHost": "New Host",
   "cloneHost": "Clone as New Host…",
   "duplicateTerminal": "Duplicate Terminal",
+  "duplicateTerminalCopy": "{name} copy",
   "editHost": "Edit Host",
   "deleteHost": "Delete Host",
   "deleteForward": "Delete Port Forward",

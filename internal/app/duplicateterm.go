@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/zk3151463/sparkterm/internal/layout"
@@ -115,22 +116,91 @@ func (a *App) duplicateHostTerminal(m locales.Messages, hostID string) {
 	}
 }
 
-// duplicateProfileTerminal copies a saved local terminal from the sidebar
-// into another terminal: the folder of an open one when there is one, else
-// the folder the profile saves.
-func (a *App) duplicateProfileTerminal(m locales.Messages, id string) {
-	if src := a.profileTerminal(id); src != nil {
-		if _, err := a.duplicateTerminal(src); err != nil {
-			a.toastError(m.ErrGeneric(err.Error()))
+// copyProfileName is a name for a copy of p that fits the name limit and
+// does not collide with another local terminal in the same group.
+func (a *App) copyProfileName(m locales.Messages, p settings.Profile) string {
+	clamp := func(s string) string {
+		if r := []rune(s); len(r) > settings.MaxProfileName {
+			return string(r[:settings.MaxProfileName])
 		}
+		return s
+	}
+	base := clamp(m.DuplicateTerminalCopy(p.Name))
+	taken := func(name string) bool {
+		for _, q := range a.settings.Profiles {
+			if q.Group == p.Group && strings.EqualFold(q.Name, name) {
+				return true
+			}
+		}
+		return false
+	}
+	name := base
+	for n := 2; taken(name); n++ {
+		suffix := " " + strconv.Itoa(n)
+		head := []rune(base)
+		if len(head)+len([]rune(suffix)) > settings.MaxProfileName {
+			head = head[:settings.MaxProfileName-len([]rune(suffix))]
+		}
+		name = string(head) + suffix
+	}
+	return name
+}
+
+// duplicateProfileCopy saves a copy of p in the same group, starting in
+// dir, and opens it. The copy is a real sidebar entry, so the duplicated
+// terminal can be reopened from the group later without changing to the
+// folder again. Its Run command is dropped so opening it stays in dir.
+func (a *App) duplicateProfileCopy(m locales.Messages, p settings.Profile, dir string) (int, error) {
+	cp := settings.Profile{
+		Name:  a.copyProfileName(m, p),
+		Group: p.Group,
+		Shell: p.Shell,
+		Dir:   dir,
+		Env:   append([]string(nil), p.Env...),
+	}
+	saved, err := a.SaveProfile(cp)
+	if err != nil {
+		return 0, err
+	}
+	return a.openProfileAt(saved, dir, false)
+}
+
+// duplicateProfileTerminal copies a saved local terminal from the sidebar
+// into a new saved terminal in the same group: the folder of an open one
+// when there is one, else the folder the profile saves.
+func (a *App) duplicateProfileTerminal(m locales.Messages, id string) {
+	p, ok := a.settings.ProfileByID(id)
+	if !ok {
 		return
 	}
-	a.openProfileByID(m, id)
+	dir := p.Dir
+	if src := a.profileTerminal(id); src != nil {
+		if d := terminalDir(src); d != "" {
+			dir = d
+		}
+	}
+	if _, err := a.duplicateProfileCopy(m, p, dir); err != nil {
+		a.toastError(m.ErrGeneric(err.Error()))
+	}
 }
 
 // duplicateFocusedTerminal copies the terminal of a pane, with the error
-// shown to the user, as the terminal's context menu uses it.
+// shown to the user, as the terminal's context menu uses it. A terminal
+// opened from a saved profile becomes a new saved copy in the same group;
+// other terminals open a fresh one in the same folder.
 func (a *App) duplicateFocusedTerminal(m locales.Messages, cn *conn) {
+	if cn != nil && cn.profileID != "" {
+		if p, ok := a.settings.ProfileByID(cn.profileID); ok {
+			dir := terminalDir(cn)
+			if dir == "" {
+				dir = p.Dir
+			}
+			if _, err := a.duplicateProfileCopy(m, p, dir); err != nil {
+				a.toastError(m.ErrGeneric(err.Error()))
+			}
+			return
+		}
+	}
 	if _, err := a.duplicateTerminal(cn); err != nil {
 		a.toastError(m.ErrGeneric(err.Error()))
 	}

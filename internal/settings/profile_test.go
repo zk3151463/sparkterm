@@ -31,7 +31,7 @@ func TestProfileNormalize(t *testing.T) {
 	if _, err := (Profile{Name: "x", Env: []string{"NOEQUALS"}}).Normalize(); err == nil {
 		t.Fatal("an env entry without = was accepted")
 	}
-	if _, err := (Profile{Name: strings.Repeat("x", maxProfileName+1)}).Normalize(); err == nil {
+	if _, err := (Profile{Name: strings.Repeat("x", MaxProfileName+1)}).Normalize(); err == nil {
 		t.Fatal("an over-long name was accepted")
 	}
 }

@@ -35,6 +35,7 @@
   "newHost": "새 호스트",
   "cloneHost": "새 호스트로 복제…",
   "duplicateTerminal": "터미널 복제",
+  "duplicateTerminalCopy": "{name} 복사본",
   "editHost": "호스트 편집",
   "deleteHost": "호스트 삭제",
   "deleteForward": "포트 포워딩 삭제",
