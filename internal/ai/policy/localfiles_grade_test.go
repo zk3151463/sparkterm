@@ -3,7 +3,6 @@ package policy
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -16,16 +15,20 @@ func TestLocalFileToolsGraded(t *testing.T) {
 	home := t.TempDir()
 	// t.TempDir on Linux lives under /tmp, where write_file is deliberately
 	// graded Low for a new file. Use a home outside it, as a real home is,
-	// so the write is graded for what it is.
-	if toSlash(home) == "/tmp" || strings.HasPrefix(toSlash(home), "/tmp/") {
-		if f, err := os.CreateTemp("", "sparkterm-home-"); err == nil {
-			f.Close()
-			os.Remove(f.Name())
-			home = f.Name() + "-home"
-			if err := os.Mkdir(home, 0o700); err != nil {
-				t.Fatal(err)
+	// so the write is graded for what it is. os.CreateTemp would put it
+	// under /tmp again on Linux (TMPDIR), so make it under the user's home.
+	if withinPOSIX("/tmp", toSlash(home)) {
+		if base, err := os.UserHomeDir(); err == nil && !withinPOSIX("/tmp", toSlash(base)) {
+			if dir, err := os.MkdirTemp(base, "sparkterm-home-"); err == nil {
+				home = dir
+				t.Cleanup(func() { _ = os.RemoveAll(dir) })
 			}
-			t.Cleanup(func() { os.RemoveAll(home) })
+		}
+		if withinPOSIX("/tmp", toSlash(home)) && filepath.IsAbs("/var/tmp") {
+			if dir, err := os.MkdirTemp("/var/tmp", "sparkterm-home-"); err == nil {
+				home = dir
+				t.Cleanup(func() { _ = os.RemoveAll(dir) })
+			}
 		}
 	}
 	proj := filepath.Join(home, "proj")
