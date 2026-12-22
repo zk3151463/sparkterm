@@ -1,5 +1,12 @@
 <p align="left"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH_TW.md">繁體中文</a> · <a href="README_KO.md">한국어</a> · <strong>日本語</strong></p>
 
+<p align="center">
+  <a href="https://zk3151463.github.io/sparkterm/"><img alt="公式サイト" src="https://img.shields.io/badge/%E5%85%AC%E5%BC%8F%E3%82%B5%E3%82%A4%E3%83%88-zk3151463.github.io%2Fsparkterm-1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm/releases/latest"><img alt="最新リリース" src="https://img.shields.io/github/v/release/zk3151463/sparkterm?color=1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-zk3151463%2Fsparkterm-181717"></a>
+  <a href="https://github.com/zk3151463/sparkterm/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/zk3151463/sparkterm?color=1984FC"></a>
+</p>
+
 <h1 align="center">SparkTerm · 拾光终端</h1>
 
 **漫客（Manke）による、AI アシスタント内蔵のローカルターミナル。**

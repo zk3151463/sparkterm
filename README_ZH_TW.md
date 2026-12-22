@@ -1,5 +1,12 @@
 <p align="left"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <strong>繁體中文</strong> · <a href="README_KO.md">한국어</a> · <a href="README_JA.md">日本語</a></p>
 
+<p align="center">
+  <a href="https://zk3151463.github.io/sparkterm/"><img alt="官網" src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-zk3151463.github.io%2Fsparkterm-1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/zk3151463/sparkterm?color=1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-zk3151463%2Fsparkterm-181717"></a>
+  <a href="https://github.com/zk3151463/sparkterm/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/zk3151463/sparkterm?color=1984FC"></a>
+</p>
+
 <h1 align="center">拾光終端 SparkTerm</h1>
 
 **漫客（Manke）出品的、內建 AI 助手的本機終端。**

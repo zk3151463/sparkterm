@@ -1,5 +1,12 @@
 <p align="left"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH_TW.md">繁體中文</a> · <strong>한국어</strong> · <a href="README_JA.md">日本語</a></p>
 
+<p align="center">
+  <a href="https://zk3151463.github.io/sparkterm/"><img alt="웹사이트" src="https://img.shields.io/badge/%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8-zk3151463.github.io%2Fsparkterm-1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm/releases/latest"><img alt="최신 릴리스" src="https://img.shields.io/github/v/release/zk3151463/sparkterm?color=1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-zk3151463%2Fsparkterm-181717"></a>
+  <a href="https://github.com/zk3151463/sparkterm/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/zk3151463/sparkterm?color=1984FC"></a>
+</p>
+
 <h1 align="center">SparkTerm · 拾光终端</h1>
 
 **만커(Manke)가 만든 AI 비서 내장 로컬 터미널.**

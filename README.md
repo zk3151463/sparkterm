@@ -1,5 +1,12 @@
 <p align="left"><strong>English</strong> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH_TW.md">繁體中文</a> · <a href="README_KO.md">한국어</a> · <a href="README_JA.md">日本語</a></p>
 
+<p align="center">
+  <a href="https://zk3151463.github.io/sparkterm/"><img alt="Website" src="https://img.shields.io/badge/Website-zk3151463.github.io/sparkterm-1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zk3151463/sparkterm?color=1984FC"></a>
+  <a href="https://github.com/zk3151463/sparkterm"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-zk3151463%2Fsparkterm-181717"></a>
+  <a href="https://github.com/zk3151463/sparkterm/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/zk3151463/sparkterm?color=1984FC"></a>
+</p>
+
 <h1 align="center">SparkTerm · 拾光终端</h1>
 
 **A local terminal with an AI assistant, from 漫客 (Manke).**
