@@ -1,6 +1,14 @@
-# 正式发布签名配置
+# 正式发布与签名配置
 
-在 GitHub 仓库 Settings → Secrets and variables → Actions → Repository secrets 中配置以下六项；证书和 Apple API 私钥只存入 Secrets，不提交到仓库
+发布由 `release.yml` 自动完成：推送与 `mygo.json` 版本一致的 `v<version>` 标签（用 `./bump.sh -v <x.y.z> -p`）即触发云端打包、生成发布说明与下载链接并发布 Release，无需本地上传大文件。签名按已配置的 Secrets 分级，缺密钥也不会阻断发布：
+
+| 已配置 Secrets | 产物 |
+| --- | --- |
+| 无 | Windows / Linux 未签名安装包；无更新清单和增量包，已安装应用不会收到更新 |
+| `MYGO_UPDATER_PRIVATE_KEY` | 上述产物 + 签名的 Windows / Linux 更新清单与增量包，支持应用内更新 |
+| 全部六项 | 上述产物 + 签名并公证的 macOS 安装包；macOS 凭据不齐时完全不产出 macOS 包，绝不发布未签名版本 |
+
+因此若只需 GitHub 自动打包发布，最短路径是把本机的更新签名私钥 `mygo-update.key` 配成 `MYGO_UPDATER_PRIVATE_KEY` 一项 Secret；要连 macOS 一起发布，再配齐下面五项。证书和 Apple API 私钥只存入 Secrets，不提交到仓库
 
 | Secret | 内容 |
 | --- | --- |

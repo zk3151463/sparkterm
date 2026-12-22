@@ -123,6 +123,34 @@ class WindowsPortableTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("found 2", result.stderr)
 
+    def test_download_link_partial_omits_missing_platforms(self):
+        # --partial lets an unsigned release that builds only some platforms
+        # publish accurate links without dead entries for the missing ones.
+        bash = shutil.which("bash")
+        self.assertIsNotNone(bash, "Bash executable not found in PATH")
+        with tempfile.TemporaryDirectory() as work:
+            dist = Path(work)
+            for name in (
+                "sparkterm-setup-0.0.4-amd64.exe",
+                "sparkterm-0.0.4-windows-amd64-portable.zip",
+                "sparkterm_0.0.4_amd64.deb",
+                "sparkterm-0.0.4-linux-amd64.tar.gz",
+                "install.sh", "SHA256SUMS",
+            ):
+                (dist / name).touch()
+            command = [bash, (HERE / "release-download-notes.sh").as_posix(),
+                       "--partial", dist.as_posix(), "v0.0.4", "zk3151463/sparkterm"]
+            result = subprocess.run(command, capture_output=True, encoding="utf-8", check=True)
+            self.assertIn("### Windows", result.stdout)
+            self.assertIn("### Linux", result.stdout)
+            self.assertNotIn("### macOS", result.stdout)
+            self.assertNotIn("Arm64", result.stdout)
+            self.assertNotIn("undefined", result.stdout)
+            self.assertIn(
+                f"[Installer](https://github.com/zk3151463/sparkterm/releases/download/v0.0.4/sparkterm-setup-0.0.4-amd64.exe)",
+                result.stdout,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
