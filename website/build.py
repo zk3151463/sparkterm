@@ -101,6 +101,10 @@ INSTALLERS = ("mac_arm64", "mac_amd64", "win_setup", "win_portable", "win_setup_
 # Windows and Linux Arm64 builds start after 0.0.9: a release without them
 # lists none, and the pages show only the files a release has.
 OPTIONAL = {"win_setup_arm64", "win_portable_arm64", "linux_deb_arm64", "linux_tar_arm64"}
+# Assets every complete release has (release.yml builds every platform).
+# A release missing one of these is still published, with a warning, when
+# only some platforms were built (scripts/package.sh --release on one OS).
+REQUIRED = {"sha256sums"}
 PLATFORM_ICONS = {"macos": "apple-line", "windows": "windows-line", "linux": "ubuntu-line"}
 
 # Screenshots from docs/, keyed as tour.items[].key, and the widths made.
@@ -233,14 +237,25 @@ def read_release(path: str | None, strict: bool) -> dict:
 
     tag = data["tag_name"]
     assets = {}
+    missing = []
     for key, (pattern, _) in ASSETS.items():
         found = [a for a in data.get("assets", []) if re.fullmatch(pattern, a["name"])]
         if not found and key in OPTIONAL:
             continue
         if len(found) != 1:
-            fail(f"release {tag}: expected one asset matching {pattern}, found {len(found)}")
+            if key in REQUIRED:
+                fail(f"release {tag}: expected one asset matching {pattern}, found {len(found)}")
+            # A release that carries only some platforms (for example a
+            # manual Windows-only build) still publishes the site: the
+            # pages list only the files that release has.
+            if len(found) > 1:
+                fail(f"release {tag}: expected at most one asset matching {pattern}, found {len(found)}")
+            missing.append(pattern)
+            continue
         a = found[0]
         assets[key] = {"name": a["name"], "url": a["browser_download_url"], "size": a["size"]}
+    if missing:
+        print(f"warning: release {tag} has no asset matching: {', '.join(missing)}", file=sys.stderr)
     published = dt.datetime.fromisoformat(data["published_at"].replace("Z", "+00:00"))
     return {"version": tag.removeprefix("v"), "tag": tag, "date": published.date(),
             "url": data["html_url"], "assets": assets}
