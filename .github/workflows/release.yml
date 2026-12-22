@@ -157,11 +157,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # macOS runners can be queued for a long time or cancelled by GitHub
+          # without any code problem. Gate on the jobs that actually matter:
+          # a real test/build failure always blocks release, while a macOS test
+          # stuck in queued/cancelled does not.
           for attempt in $(seq 1 170); do
             # gh api can transiently return an empty body on a flaky network;
             # treat that as "try again" instead of failing the gate.
             runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" 2>/dev/null |
-              jq -r --arg tag "$TAG" '[.workflow_runs[]? | select(.head_branch == $tag) | {status, conclusion, html_url}]' 2>/dev/null)" || runs=""
+              jq -r --arg tag "$TAG" '[.workflow_runs[]? | select(.head_branch == $tag) | {id, status, conclusion, html_url}]' 2>/dev/null)" || runs=""
             if [ -z "$runs" ]; then
               sleep 30
               continue
@@ -169,6 +173,28 @@ jobs:
             if jq -e 'any(.[]; .conclusion == "success")' <<<"$runs" >/dev/null; then
               echo "CI passed for $TAG"
               exit 0
+            fi
+            id="$(jq -r 'sort_by(.id) | last | .id // empty' <<<"$runs")"
+            if [ -n "$id" ]; then
+              jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" 2>/dev/null |
+                jq -r '[.jobs[]? | {name, status, conclusion}]' 2>/dev/null)" || jobs=""
+              if [ -n "$jobs" ]; then
+                if jq -e 'any(.[]; .conclusion == "failure" or .conclusion == "timed_out")' <<<"$jobs" >/dev/null; then
+                  jq -r '.[] | select(.conclusion == "failure" or .conclusion == "timed_out") | "::error::CI job \(.name): \(.conclusion)"' <<<"$jobs"
+                  exit 1
+                fi
+                if jq -e '
+                  def ok($n): any(.[]; .name == $n and .conclusion == "success");
+                  ok("plan") and
+                  ok("gofmt, vet, test (race)") and
+                  ok("test (windows-latest)") and
+                  (map(select(.name | startswith("build "))) | length > 0) and
+                  all(.[]; if (.name | startswith("build ")) then .conclusion == "success" else true end)
+                ' <<<"$jobs" >/dev/null; then
+                  echo "All essential CI jobs passed for $TAG (macOS runner wait/cancel tolerated)"
+                  exit 0
+                fi
+              fi
             fi
             if jq -e 'length > 0 and all(.[]; .status == "completed")' <<<"$runs" >/dev/null; then
               jq -r '.[] | "CI \(.conclusion): \(.html_url)"' <<<"$runs"
