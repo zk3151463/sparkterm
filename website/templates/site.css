@@ -1984,6 +1984,11 @@ html[data-os="linux"] [data-platform="linux"] { box-shadow: var(--shadow-card), 
 html[data-os="macos"] [data-platform="macos"] .dl-rec,
 html[data-os="windows"] [data-platform="windows"] .dl-rec,
 html[data-os="linux"] [data-platform="linux"] .dl-rec { display: inline-flex; }
+/* The download page lists every platform's files at once, so no card is
+   singled out as the visitor's own system there. The home page still marks
+   the card that matches this device. */
+.dl-blocks [data-platform] .dl-rec { display: none; }
+.dl-blocks [data-platform] { box-shadow: var(--shadow-card), inset 0 .5px 0 var(--glass-spec), inset 0 0 0 .5px var(--glass-edge); }
 .dl-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2) var(--s6); margin-top: var(--s8); font-size: 15px; font-weight: 500; }
 .dl-links a { display: inline-flex; align-items: center; gap: 2px; }
 .dl-links .i { width: 16px; height: 16px; }
@@ -2081,6 +2086,22 @@ html[data-os="linux"] [data-platform="linux"] .dl-rec { display: inline-flex; }
 .copy.done .i:first-child { display: none; }
 .copy.done .i:last-child { display: block; }
 .dl-block .dl-links { justify-content: flex-start; margin-top: var(--s6); }
+.dl-all { padding-bottom: 0; }
+.dl-all .dl-grid { margin-top: var(--s8); }
+.dl-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: var(--s5); font-size: 14px; color: var(--muted); }
+.dl-note .i { width: 16px; height: 16px; flex: none; }
+.dl-note a { display: inline-flex; align-items: center; gap: 1px; font-weight: 500; color: var(--accent); }
+.dl-note a .i { width: 15px; height: 15px; }
+.dl-missing { margin: 0; padding: var(--s3) 0; }
+.dl-card .dl-missing { padding: 0; }
+.dl-other-links { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s6); }
+.dl-other-links .size { margin-inline-start: 4px; opacity: .7; }
+
+/* Any platform, any OS: downloads never depend on the visitor's system. */
+[data-dl-all] { display: inline-flex; }
+.win-actions .wbtn[data-dl-all] { width: auto; gap: 5px; padding: 0 8px; font-size: 12px; font-weight: 600; }
+.win-actions .wbtn[data-dl-all] .i { width: 14px; height: 14px; }
+@media (max-width: 639px) { .win-actions .wbtn[data-dl-all] span { display: none; } .win-actions .wbtn[data-dl-all] { padding: 0 5px; } }
 
 .notfound { padding-block: calc(var(--nav-h) + clamp(80px, 14vw, 160px)) clamp(80px, 14vw, 160px); text-align: center; }
 .nf-code { font-size: clamp(64px, 12vw, 120px); font-weight: 700; line-height: 1; color: var(--accent); letter-spacing: -0.04em; }

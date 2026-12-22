@@ -22,8 +22,42 @@
       <a href="{{ url('download-' ~ p) }}"{% if page.platform == p %} aria-current="page"{% endif %}>{{ icon(platform_icons[p]) }}{{ t.download.platforms[p].name }}</a>
       {% endfor %}
     </div>
+    {% if page.platform %}
+    <p class="dl-note reveal">{{ icon('devices-line') }}<span>{{ t.download.other_platforms_hint }}</span>{% for p in platforms if p != page.platform %}<a href="{{ url('download-' ~ p) }}">{{ icon(platform_icons[p]) }}{{ t.download.platforms[p].name }}{{ icon('arrow-right-s-line') }}</a>{% endfor %}</p>
+    {% endif %}
   </div>
 </section>
+
+{% if not page.platform %}
+<section class="section section-tight dl-all">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <h2>{{ t.download.all_platforms_title }}</h2>
+      <p>{{ t.download.all_platforms_text }}</p>
+    </header>
+    <div class="dl-grid">
+      {% for p in platforms %}
+      {% set info = t.download.platforms[p] %}
+      <article class="card dl-card spot reveal" data-platform="{{ p }}" style="--i: {{ loop.index0 }}">
+        <span class="dl-rec">{{ icon('checkbox-circle-fill') }}{{ t.download.recommended }}</span>
+        <span class="dl-icon">{{ icon(platform_icons[p]) }}</span>
+        <h3>{{ info.name }}</h3>
+        <p class="muted">{{ info.req }}</p>
+        <div class="dl-files">
+          {% for k, label in info.files.items() if k in release.assets %}
+          {% set a = release.assets[k] %}
+          <a class="btn {{ 'btn-primary' if loop.first else 'btn-quiet' }}" href="{{ a.url }}" data-asset="{{ k }}">{{ icon('download-2-line') }}<span>{{ label }}</span>{% if a.size %}<span class="size">{{ format_size(a.size) }}</span>{% endif %}</a>
+          {% else %}
+          <p class="dl-missing muted small">{{ t.download.not_in_release }}</p>
+          {% endfor %}
+        </div>
+        <a class="more" href="{{ url('download-' ~ p) }}">{{ t.download.install }}{{ icon('arrow-right-s-line') }}</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <section class="section section-tight">
   <div class="wrap dl-blocks">
@@ -38,6 +72,9 @@
         </div>
         <span class="dl-rec">{{ icon('checkbox-circle-fill') }}{{ t.download.recommended }}</span>
       </header>
+      {% set files = [] %}
+      {% for k, label in info.files.items() if k in release.assets %}{% set _ = files.append(1) %}{% endfor %}
+      {% if files %}
       <table class="files">
         <thead><tr><th scope="col">{{ t.download.file }}</th><th scope="col">{{ t.download.size }}</th><th scope="col"><span class="sr">{{ t.download["get"] }}</span></th></tr></thead>
         <tbody>
@@ -51,6 +88,9 @@
           {% endfor %}
         </tbody>
       </table>
+      {% else %}
+      <p class="dl-missing muted">{{ t.download.not_in_release }}</p>
+      {% endif %}
       <h3>{{ t.download.install }}</h3>
       <ol class="steps">
         {% for s in info.steps %}
@@ -68,6 +108,27 @@
       {% endif %}
     </article>
     {% endfor %}
+
+    {% if page.platform and page.platform != 'windows' and (release.assets.get('win_setup') or release.assets.get('win_portable')) %}
+    <article class="card dl-block reveal dl-other" id="other" aria-labelledby="other-title">
+      <header class="dl-block-head">
+        <span class="dl-icon">{{ icon('devices-line') }}</span>
+        <div>
+          <h2 id="other-title">{{ t.download.other.title }}</h2>
+          <p class="muted">{{ t.download.other.text }}</p>
+        </div>
+      </header>
+      <div class="dl-other-links">
+        {% if release.assets.get('win_setup') %}
+        <a class="btn btn-quiet btn-sm" href="{{ release.assets.win_setup.url }}" data-asset="win_setup">{{ icon('download-2-line') }}<span>{{ t.download.other.win_x64 }}</span>{% if release.assets.win_setup.size %}<span class="size">{{ format_size(release.assets.win_setup.size) }}</span>{% endif %}</a>
+        {% endif %}
+        {% if release.assets.get('win_portable') %}
+        <a class="btn btn-quiet btn-sm" href="{{ release.assets.win_portable.url }}" data-asset="win_portable">{{ icon('download-2-line') }}<span>{{ t.download.other.win_zip }}</span>{% if release.assets.win_portable.size %}<span class="size">{{ format_size(release.assets.win_portable.size) }}</span>{% endif %}</a>
+        {% endif %}
+      </div>
+      <p class="dl-links"><a href="{{ github }}/releases" rel="noopener">{{ t.download.other.source }}{{ icon('arrow-right-up-line') }}</a></p>
+    </article>
+    {% endif %}
 
     <article class="card dl-block reveal" id="verify" aria-labelledby="verify-title">
       <header class="dl-block-head">

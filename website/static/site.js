@@ -396,13 +396,16 @@
       var key = os === "linux" ? "linux"
         : os === "windows" ? (arm && data.downloads.win_setup_arm64 ? "win_setup_arm64" : "win_setup")
         : arm ? "mac_arm64" : "mac_amd64";
+      var ctaHref = key !== "linux" ? (data.downloads[key] ? data.downloads[key].url : "") : data.linuxPage;
       $$("[data-dl-cta]").forEach(function (el) {
         var label = el.querySelector("[data-dl-label]");
         if (label && data.cta[os]) label.textContent = data.cta[os];
-        if (key !== "linux") el.href = data.downloads[key].url; else el.href = data.linuxPage;
+        // A release may not carry this system's file yet: keep the link to
+        // the download page, where every platform's files are listed.
+        if (ctaHref) el.href = ctaHref;
       });
       var meta = document.querySelector("[data-dl-meta]");
-      if (meta && key !== "linux") {
+      if (meta && key !== "linux" && data.downloads[key]) {
         var d = data.downloads[key];
         meta.textContent = [data.labels[key], d.size].filter(Boolean).join(" · ");
       }

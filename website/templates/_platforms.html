@@ -10,6 +10,8 @@
       {% for k, label in info.files.items() if k in release.assets %}
       {% set a = release.assets[k] %}
       <a class="btn {{ 'btn-primary' if loop.first else 'btn-quiet' }}" href="{{ a.url }}" data-asset="{{ k }}">{{ icon('download-2-line') }}<span>{{ label }}</span>{% if a.size %}<span class="size">{{ format_size(a.size) }}</span>{% endif %}</a>
+      {% else %}
+      <p class="dl-missing muted small">{{ t.download.not_in_release }}</p>
       {% endfor %}
     </div>
     <a class="more" href="{{ url('download-' ~ p) }}">{{ t.download.install }}{{ icon('arrow-right-s-line') }}</a>
