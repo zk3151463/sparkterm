@@ -3,9 +3,37 @@ package app
 import (
 	"testing"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/zk3151463/sparkterm/internal/settings"
 	"github.com/zk3151463/sparkterm/locales"
 )
+
+// menuItem finds a menu entry by label among the menu items of the last
+// frame, so a same-named button elsewhere in the window (such as the
+// welcome page's "New local terminal…") does not shadow it.
+func menuItem(t *testing.T, tt *ui.Tester, label string) ui.Rect {
+	t.Helper()
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleMenuItem && a.Name == label {
+			return a.Bounds
+		}
+	}
+	t.Fatalf("no menu item %q in %q", label, tt.Texts())
+	return ui.Rect{}
+}
+
+// sidebarHasText reports whether the sidebar (left of the drag line at
+// a.sbWidth) shows text s. The welcome page and the rest of the content
+// live to the right of that line.
+func sidebarHasText(t *testing.T, tt *ui.Tester, a *App, s string) bool {
+	t.Helper()
+	for _, n := range tt.AccessAll() {
+		if n.Name == s && n.Bounds.X+n.Bounds.W <= a.sbWidth {
+			return true
+		}
+	}
+	return false
+}
 
 // TestSidebarLocalTerminalsFirst: the sidebar keeps local terminals and
 // hosts in the same project groups, with local terminals first and no
@@ -29,8 +57,9 @@ func TestSidebarLocalTerminalsFirst(t *testing.T) {
 		t.Errorf("local terminals at %v, not first: Prod %v, loose %v", loc, prod, loose)
 	}
 	// No new-local-terminal row is pinned at the top; creation lives in
-	// the group's "+" popup.
-	if tt.HasText("New local terminal…") {
+	// the group's "+" popup. The welcome page's "New local terminal…"
+	// button is in the content area, not the sidebar.
+	if sidebarHasText(t, tt, a, "New local terminal…") {
 		t.Errorf("a new local terminal row is pinned in the sidebar: %q", tt.Texts())
 	}
 	if !tt.HasText("Add to group") {
@@ -53,15 +82,15 @@ func TestSidebarAddMenuCreatesLocalTerminalFirst(t *testing.T) {
 	tt.Frame()
 	mustClick(t, tt, "Add")
 	tt.Frame()
-	nt := mustFind(t, tt, "New local terminal…")
-	ng := mustFind(t, tt, "New group")
+	nt := menuItem(t, tt, "New local terminal…")
+	ng := menuItem(t, tt, "New group")
 	if nt.Y >= ng.Y {
 		t.Errorf("add menu order: local terminal %v, group %v", nt, ng)
 	}
 	if !tt.HasText("New Host") {
 		t.Errorf("add menu has no SSH host creation: %q", tt.Texts())
 	}
-	mustClick(t, tt, "New local terminal…")
+	tt.ClickAt(nt.X+nt.W/2, nt.Y+nt.H/2)
 	tt.Frame()
 	if a.profile == nil || a.profiling == false {
 		t.Fatalf("add menu did not open the profile sheet: %q", tt.Texts())
