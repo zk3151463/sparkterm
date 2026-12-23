@@ -96,8 +96,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # macOS tests run in build darwin/arm64+amd64 so a push needs only one
+      # macOS runner; hosted macOS runners are scarce and queue cancellations
+      # otherwise delay CI and the release gate.
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -184,6 +187,9 @@ jobs:
             fi
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Test on macOS
+        if: runner.os == 'macOS' && needs.plan.outputs.test == 'true'
+        run: go test -count=1 ./...
       - name: Build (unsigned updates; no MYGO_UPDATER_PRIVATE_KEY in CI)
         env:
           ARCHES: ${{ join(matrix.goarch, ' ') }}

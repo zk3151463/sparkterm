@@ -82,7 +82,9 @@ jobs:
           # Build the platform matrix here as a single line: job-level `if`
           # cannot read `matrix`, and GITHUB_OUTPUT values must be one line.
           # macOS is included whether or not signing credentials exist.
-          matrix='{"include":[{"os":"ubuntu-latest","goos":"linux","goarch":"amd64"},{"os":"ubuntu-24.04-arm","goos":"linux","goarch":"arm64"},{"os":"windows-latest","goos":"windows","goarch":"amd64"},{"os":"windows-11-arm","goos":"windows","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":"amd64"}]}'
+          # One macOS job builds both architectures: hosted macOS runners are
+          # scarce and a job left queued too long is cancelled by GitHub.
+          matrix='{"include":[{"os":"ubuntu-latest","goos":"linux","goarch":"amd64"},{"os":"ubuntu-24.04-arm","goos":"linux","goarch":"arm64"},{"os":"windows-latest","goos":"windows","goarch":"amd64"},{"os":"windows-11-arm","goos":"windows","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":["arm64","amd64"]}]}'
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sign=$sign" >> "$GITHUB_OUTPUT"
@@ -194,11 +196,19 @@ jobs:
                 fi
                 if jq -e '
                   def ok($n): any(.[]; .name == $n and .conclusion == "success");
+                  # GitHub cancels macOS jobs that wait too long for a runner;
+                  # that is a capacity issue, not a code failure, so tolerate
+                  # a cancelled macOS build here as long as every other build
+                  # and the essential checks passed.
+                  def build_ok: all(.[]; if (.name | startswith("build darwin")) then
+                      (.conclusion == "success" or .conclusion == "cancelled")
+                    elif (.name | startswith("build ")) then .conclusion == "success"
+                    else true end);
                   ok("plan") and
                   ok("gofmt, vet, test (race)") and
                   ok("test (windows-latest)") and
                   (map(select(.name | startswith("build "))) | length > 0) and
-                  all(.[]; if (.name | startswith("build ")) then .conclusion == "success" else true end)
+                  build_ok
                 ' <<<"$jobs" >/dev/null; then
                   echo "All essential CI jobs passed for $TAG (macOS runner wait/cancel tolerated)"
                   exit 0
@@ -230,6 +240,8 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      ARCHES: ${{ join(matrix.goarch, ' ') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -263,35 +275,43 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-        run: go tool mygo build -platform "${{ matrix.goos }}/${{ matrix.goarch }}"
+        run: |
+          platforms=""
+          for arch in $ARCHES; do platforms="$platforms,${{ matrix.goos }}/$arch"; done
+          go tool mygo build -platform "${platforms#,}"
       - name: Check the manifest is signed and has notes
         if: needs.preflight.outputs.sign == 'true'
         run: |
-          m="build/${{ matrix.goos }}-${{ matrix.goarch }}/update-${{ matrix.goos }}-${{ matrix.goarch }}.json"
-          jq -e '.signature | length > 0' "$m" > /dev/null || { echo "::error::$m is not signed"; exit 1; }
-          jq -e '.notes | length > 0' "$m" > /dev/null || { echo "::error::$m has no release notes"; exit 1; }
+          for arch in $ARCHES; do
+            m="build/${{ matrix.goos }}-$arch/update-${{ matrix.goos }}-$arch.json"
+            jq -e '.signature | length > 0' "$m" > /dev/null || { echo "::error::$m is not signed"; exit 1; }
+            jq -e '.notes | length > 0' "$m" > /dev/null || { echo "::error::$m has no release notes"; exit 1; }
+          done
       - name: Package Windows portable ZIP
         if: runner.os == 'Windows'
         run: python .github/windows-portable.py "build/${{ matrix.goos }}-${{ matrix.goarch }}" "${{ matrix.goarch }}"
       - name: Verify macOS signature and notarization tickets
         if: runner.os == 'macOS' && needs.preflight.outputs.macos == 'true'
-        run: bash .github/macos-release.sh verify "${{ matrix.goarch }}"
+        run: |
+          for arch in $ARCHES; do bash .github/macos-release.sh verify "$arch"; done
       - name: Collect release assets
         run: |
           shopt -s nullglob
-          dir="build/${{ matrix.goos }}-${{ matrix.goarch }}"
           mkdir -p dist
-          files=("$dir"/*.tar.gz "$dir"/*.deb "$dir"/*.dmg "$dir"/*-setup-*.exe "$dir"/*-portable.zip "$dir"/*.delta "$dir"/update-*.json)
-          # install.sh is the same script for every target (it picks the
-          # archive by uname -m; macOS makes one too): the release takes
-          # linux/amd64's, so merged assets never clash
-          if [ "${{ matrix.goos }}/${{ matrix.goarch }}" = linux/amd64 ]; then files+=("$dir"/install.sh); fi
-          [ "${#files[@]}" -gt 0 ] || { echo "::error::No release assets found"; exit 1; }
-          cp "${files[@]}" dist/
+          for arch in $ARCHES; do
+            dir="build/${{ matrix.goos }}-$arch"
+            files=("$dir"/*.tar.gz "$dir"/*.deb "$dir"/*.dmg "$dir"/*-setup-*.exe "$dir"/*-portable.zip "$dir"/*.delta "$dir"/update-*.json)
+            # install.sh is the same script for every target (it picks the
+            # archive by uname -m; macOS makes one too): the release takes
+            # linux/amd64's, so merged assets never clash
+            if [ "${{ matrix.goos }}/$arch" = linux/amd64 ]; then files+=("$dir"/install.sh); fi
+            [ "${#files[@]}" -gt 0 ] || { echo "::error::No release assets found in $dir"; exit 1; }
+            cp "${files[@]}" dist/
+          done
           ls -la dist
       - uses: actions/upload-artifact@v7
         with:
-          name: assets-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: assets-${{ matrix.goos }}-${{ join(matrix.goarch, '+') }}
           path: dist/*
           if-no-files-found: error
       - name: Remove macOS signing credentials

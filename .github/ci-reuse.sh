@@ -36,7 +36,9 @@ untouched() {
 }
 
 # Whether the latest push run of ci.yml on main for $1 passed with every
-# job run: a release commit's run skips its jobs and does not count
+# job run: a release commit's run skips its jobs and does not count. A run
+# that finishes cancelled or failed gives up immediately instead of being
+# waited on until the deadline (a newer main push cancels the older run).
 passed() {
   local run id status conclusion
   while :; do
@@ -44,7 +46,12 @@ passed() {
       --jq '.workflow_runs[0] // empty | "\(.id) \(.status) \(.conclusion)"')" || return 1
     [ -n "$run" ] || return 1
     read -r id status conclusion <<<"$run"
-    [ "$status" != completed ] || break
+    # A cancelled or failed run will never turn green: stop waiting at once
+    # so the tag tests itself instead of idling for up to 40 minutes.
+    if [ "$status" = completed ]; then
+      [ "$conclusion" = success ] || return 1
+      break
+    fi
     [ "$SECONDS" -lt "$deadline" ] || { printf 'Gave up waiting for CI run %s on %s\n' "$id" "$1" >&2; return 1; }
     printf 'Waiting for CI run %s on %s (%s)\n' "$id" "$1" "$status" >&2
     sleep 30

@@ -40,7 +40,7 @@ Issuer ID 从 [App Store Connect](https://appstoreconnect.apple.com/access/integ
 3. 仅在 runner 工作目录中改写 `mygo.json` 的 `macos.signingIdentity` 和 `macos.notarize`；仓库配置与 beta CI 不变
 4. `go tool mygo build` 签署 App、DMG，向 Apple 提交公证并等待通过，再给 DMG 和用于更新的 App 装订公证票据
 5. 构建时把发布说明写入更新清单，供应用内更新窗口显示；验证更新清单有签名且带说明，并在 macOS 上执行 `codesign`、`stapler validate` 和 Gatekeeper `spctl` 验收
-6. macOS 始终进入构建矩阵；六项 Secrets 齐全时执行签名、公证与 Gatekeeper 验收，否则产出未签名包并在下载说明中提示首次打开需右键允许；凭据清理在签名准备执行后运行
+6. macOS 始终进入构建矩阵，且 arm64 与 amd64 合并在同一个 macOS job 中交叉编译（托管 macOS runner 稀缺，排队过久会被 GitHub 取消）；六项 Secrets 齐全时执行签名、公证与 Gatekeeper 验收，否则产出未签名包并在下载说明中提示首次打开需右键允许；凭据清理在签名准备执行后运行
 7. 所有平台构建成功且 CI 通过后，汇总全部安装包、更新归档、delta 与更新清单，生成 `SHA256SUMS`，在发布说明后追加各平台下载链接，先建草稿上传全部资产，再自动发布为 latest
 
 Windows 与 Linux 都在 GitHub 的 arm 运行器（`windows-11-arm`、`ubuntu-24.04-arm`）上原生构建 arm64 产物，与 amd64 一起进入 CI 产物和正式 Release；Release 的 `install.sh` 只取 linux/amd64 那份，脚本运行时按 `uname -m` 选择对应架构的压缩包
