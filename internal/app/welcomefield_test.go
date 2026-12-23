@@ -22,7 +22,7 @@ func TestWelcomeFieldFollowsPointer(t *testing.T) {
 		t.Fatalf("a quick move should mark stronger than the first: %v", a.field.trail)
 	}
 	pill := mustFind(t, tt, "Quick Migration")
-	if len(a.field.controls) != 3 || !a.field.content.Contains(pill.X+pill.W/2, pill.Y+pill.H/2) ||
+	if len(a.field.controls) != 4 || !a.field.content.Contains(pill.X+pill.W/2, pill.Y+pill.H/2) ||
 		a.field.content.Contains(x, y) {
 		t.Fatalf("content %+v, controls %v", a.field.content, a.field.controls)
 	}

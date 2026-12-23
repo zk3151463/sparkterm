@@ -51,6 +51,33 @@ func TestWelcomeQuickMigrationStates(t *testing.T) {
 	}
 }
 
+// TestWelcomeNewLocalTerminalFirst: the welcome page offers "New local
+// terminal" as the first action, and clicking it opens the profile form.
+func TestWelcomeNewLocalTerminalFirst(t *testing.T) {
+	a, tt := newTestApp(t)
+	m := locales.In("en")
+	tt.SetSize(1000, 600)
+	tt.Frame()
+	first := mustFind(t, tt, m.NewLocalTerminal())
+	for _, other := range []string{m.QuickMigration(), m.QuickConnect(), m.NewHost()} {
+		r := mustFind(t, tt, other)
+		if first.Y != r.Y || first.X >= r.X {
+			t.Fatalf("%q is not first on the welcome row: new local %+v, %q %+v",
+				m.NewLocalTerminal(), first, other, r)
+		}
+	}
+	mustClick(t, tt, m.NewLocalTerminal())
+	tt.Frame()
+	if !a.profiling || a.profile == nil {
+		t.Fatal("new local terminal did not open the profile form")
+	}
+	mustClick(t, tt, m.Cancel())
+	tt.Frame()
+	if a.profiling {
+		t.Fatal("cancel did not return to the welcome page")
+	}
+}
+
 func TestWelcomeMigrationWhileSecretsLocked(t *testing.T) {
 	backend := &authorizationBackend{Memory: keychain.NewMemory()}
 	backend.fail.Store(true)

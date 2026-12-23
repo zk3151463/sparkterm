@@ -311,7 +311,10 @@ func (a *App) terminalPage(c *ui.Context, m locales.Messages, tok theme.Tokens) 
 						a.openLocalAI()
 					}
 				} else {
-					if start(m.QuickMigration(), true) {
+					if start(m.NewLocalTerminal(), true) {
+						a.openProfileForm(nil, "")
+					}
+					if start(m.QuickMigration(), false) {
 						a.openSettings(prefMigration)
 					}
 					if start(m.QuickConnect(), false) {
