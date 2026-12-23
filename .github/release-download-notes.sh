@@ -4,14 +4,19 @@
 # of publishing a dead link. With --partial, assets (and their sections)
 # absent from dist are omitted instead, so a release that builds only some
 # platforms still gets accurate links.
-# Usage: release-download-notes.sh [--partial] <dist-dir> <tag> <owner/repo>
+# Usage: release-download-notes.sh [--partial] [--unsigned-macos] <dist-dir> <tag> <owner/repo>
 set -euo pipefail
 
 partial=0
-if [[ "${1:-}" == "--partial" ]]; then
-  partial=1
+unsigned_macos=0
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --partial) partial=1 ;;
+    --unsigned-macos) unsigned_macos=1 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
   shift
-fi
+done
 
 if [[ $# -ne 3 ]]; then
   echo "usage: $0 [--partial] <dist-dir> <tag> <owner/repo>" >&2
@@ -94,7 +99,12 @@ linux_table="$table"
 
 out="---"$'\n\n'"## Downloads"
 if [[ -n "$mac_table" ]]; then
-  out+=$'\n\n'"### macOS"$'\n\n'"macOS 12 or later, signed and notarized."$'\n\n'"| Architecture | Download |"$'\n'"| --- | --- |"$'\n'"${mac_table%$'\n'}"
+  if [[ "$unsigned_macos" -eq 1 ]]; then
+    mac_note="macOS 12 or later, unsigned: on first launch, right-click the app and choose Open to allow it (Gatekeeper)."
+  else
+    mac_note="macOS 12 or later, signed and notarized."
+  fi
+  out+=$'\n\n'"### macOS"$'\n\n'"$mac_note"$'\n\n'"| Architecture | Download |"$'\n'"| --- | --- |"$'\n'"${mac_table%$'\n'}"
 fi
 if [[ -n "$win_table" ]]; then
   out+=$'\n\n'"### Windows"$'\n\n'"| Architecture | Download |"$'\n'"| --- | --- |"$'\n'"${win_table%$'\n'}"

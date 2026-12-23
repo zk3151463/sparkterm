@@ -64,10 +64,11 @@ jobs:
             echo "::error::$GITHUB_REF_NAME does not match mygo.json version $version (expected tag $tag)."
             exit 1
           fi
-          # The update key signs Windows and Linux update manifests and
-          # enables delta updates. macOS further needs a Developer ID
-          # certificate and Apple notarization credentials; without the
-          # complete set it is not built at all (never unsigned).
+          # The update key signs Windows/Linux/macOS update manifests and
+          # enables delta updates. macOS is always built; a Developer ID
+          # certificate and Apple notarization credentials additionally sign
+          # and notarize it, and without the complete set it is published
+          # unsigned (Gatekeeper asks the user to allow it on first launch).
           sign=false
           if [ -n "$MYGO_UPDATER_PRIVATE_KEY" ]; then sign=true; fi
           macos=false
@@ -78,11 +79,8 @@ jobs:
           if [ "$sign" = true ] && [ -z "$mac_missing" ]; then macos=true; fi
           # Build the platform matrix here as a single line: job-level `if`
           # cannot read `matrix`, and GITHUB_OUTPUT values must be one line.
-          matrix='{"include":[{"os":"ubuntu-latest","goos":"linux","goarch":"amd64"},{"os":"ubuntu-24.04-arm","goos":"linux","goarch":"arm64"},{"os":"windows-latest","goos":"windows","goarch":"amd64"},{"os":"windows-11-arm","goos":"windows","goarch":"arm64"}'
-          if [ "$macos" = true ]; then
-            matrix+=',{"os":"macos-latest","goos":"darwin","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":"amd64"}'
-          fi
-          matrix+=']}'
+          # macOS is included whether or not signing credentials exist.
+          matrix='{"include":[{"os":"ubuntu-latest","goos":"linux","goarch":"amd64"},{"os":"ubuntu-24.04-arm","goos":"linux","goarch":"arm64"},{"os":"windows-latest","goos":"windows","goarch":"amd64"},{"os":"windows-11-arm","goos":"windows","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":"arm64"},{"os":"macos-latest","goos":"darwin","goarch":"amd64"}]}'
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sign=$sign" >> "$GITHUB_OUTPUT"
@@ -90,10 +88,10 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "skip=false" >> "$GITHUB_OUTPUT"
           if [ "$sign" != true ]; then
-            echo "::notice::MYGO_UPDATER_PRIVATE_KEY is not configured: publishing unsigned Windows/Linux builds without update manifests; installed apps will not see this release."
+            echo "::notice::MYGO_UPDATER_PRIVATE_KEY is not configured: publishing unsigned builds without update manifests; installed apps will not see this release."
           fi
           if [ "$macos" != true ]; then
-            echo "::notice::macOS signing secrets are not fully configured ($mac_missing); skipping macOS builds."
+            echo "::notice::macOS signing secrets are not fully configured ($mac_missing); publishing unsigned macOS builds."
           fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 &&
             [ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" != true ]; then
@@ -242,7 +240,7 @@ jobs:
           jq '.updates.changelog = "release-notes/CHANGELOG.md"' mygo.json > mygo.json.notes
           mv mygo.json.notes mygo.json
       - name: Prepare macOS signing and notarization
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && needs.preflight.outputs.macos == 'true'
         env:
           MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -265,7 +263,7 @@ jobs:
         if: runner.os == 'Windows'
         run: python .github/windows-portable.py "build/${{ matrix.goos }}-${{ matrix.goarch }}" "${{ matrix.goarch }}"
       - name: Verify macOS signature and notarization tickets
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && needs.preflight.outputs.macos == 'true'
         run: bash .github/macos-release.sh verify "${{ matrix.goarch }}"
       - name: Collect release assets
         run: |
@@ -316,7 +314,12 @@ jobs:
           printf '%s\n' "$sums" > dist/SHA256SUMS
           cat dist/SHA256SUMS
       - name: Append download links to the release notes
-        run: bash .github/release-download-notes.sh --partial dist "$TAG" "$GITHUB_REPOSITORY" >> release-notes/release-notes.md
+        env:
+          MACOS_SIGNED: ${{ needs.preflight.outputs.macos }}
+        run: |
+          extra=""
+          [ "$MACOS_SIGNED" = true ] || extra="--unsigned-macos"
+          bash .github/release-download-notes.sh --partial $extra dist "$TAG" "$GITHUB_REPOSITORY" >> release-notes/release-notes.md
       - name: Create and publish the release
         env:
           GH_TOKEN: ${{ github.token }}

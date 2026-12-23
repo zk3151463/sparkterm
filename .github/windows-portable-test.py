@@ -151,6 +151,29 @@ class WindowsPortableTest(unittest.TestCase):
                 result.stdout,
             )
 
+    def test_download_link_unsigned_macos_note(self):
+        bash = shutil.which("bash")
+        self.assertIsNotNone(bash, "Bash executable not found in PATH")
+        with tempfile.TemporaryDirectory() as work:
+            dist = Path(work)
+            for name in ("sparkterm-0.0.4-arm64.dmg", "sparkterm-0.0.4-amd64.dmg",
+                         "SHA256SUMS"):
+                (dist / name).touch()
+            command = [bash, (HERE / "release-download-notes.sh").as_posix(),
+                       "--partial", "--unsigned-macos", dist.as_posix(),
+                       "v0.0.4", "zk3151463/sparkterm"]
+            result = subprocess.run(command, capture_output=True, encoding="utf-8", check=True)
+            self.assertIn("### macOS", result.stdout)
+            self.assertIn("right-click the app", result.stdout)
+            self.assertNotIn("signed and notarized", result.stdout)
+            # Without --unsigned-macos, notes still advertise notarization.
+            signed = subprocess.run(
+                [bash, (HERE / "release-download-notes.sh").as_posix(),
+                 "--partial", dist.as_posix(), "v0.0.4", "zk3151463/sparkterm"],
+                capture_output=True, encoding="utf-8", check=True,
+            )
+            self.assertIn("signed and notarized", signed.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

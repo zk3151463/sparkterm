@@ -4,11 +4,11 @@
 
 | 已配置 Secrets | 产物 |
 | --- | --- |
-| 无 | Windows / Linux 未签名安装包；无更新清单和增量包，已安装应用不会收到更新 |
-| `MYGO_UPDATER_PRIVATE_KEY` | 上述产物 + 签名的 Windows / Linux 更新清单与增量包，支持应用内更新 |
-| 全部六项 | 上述产物 + 签名并公证的 macOS 安装包；macOS 凭据不齐时完全不产出 macOS 包，绝不发布未签名版本 |
+| 无 | Windows / Linux / macOS 未签名安装包；无更新清单和增量包，已安装应用不会收到更新 |
+| `MYGO_UPDATER_PRIVATE_KEY` | 上述产物 + 签名更新清单与增量包（含 macOS），支持应用内更新；macOS 为未签名包，首次打开需右键 → 打开绕过 Gatekeeper |
+| 全部六项 | 上述产物 + 签名并公证的 macOS 安装包 |
 
-因此若只需 GitHub 自动打包发布，最短路径是把本机的更新签名私钥 `mygo-update.key` 配成 `MYGO_UPDATER_PRIVATE_KEY` 一项 Secret；要连 macOS 一起发布，再配齐下面五项。证书和 Apple API 私钥只存入 Secrets，不提交到仓库
+因此若只需 GitHub 自动打包发布，最短路径是把本机的更新签名私钥 `mygo-update.key` 配成 `MYGO_UPDATER_PRIVATE_KEY` 一项 Secret，即可自动产出含 macOS 在内的全平台包与签名更新清单；要让 macOS 也签名公证，再配齐下面五项。证书和 Apple API 私钥只存入 Secrets，不提交到仓库
 
 | Secret | 内容 |
 | --- | --- |
@@ -35,12 +35,12 @@ Issuer ID 从 [App Store Connect](https://appstoreconnect.apple.com/access/integ
 
 ## 工作流行为
 
-1. `release.yml` 先检查标签与 `mygo.json` 版本一致、六项 Secrets 非空，已有正式发布会拒绝覆盖；同时按 `cliff.toml` 用 git-cliff 生成上一个正式标签以来的发布说明，并等待同一标签上的 `ci.yml` 通过；`bump.sh` 的版本号提交之前的提交已在 main 上通过完整 CI 时（仍在运行则等它结束），标签上的 `ci.yml` 直接复用该结果，不再重复测试和构建
+1. `release.yml` 先检查标签与 `mygo.json` 版本一致、已有正式发布会拒绝覆盖，并按已配置的 Secrets 决定签名级别；同时按 `cliff.toml` 用 git-cliff 生成上一个正式标签以来的发布说明，并等待同一标签上的 `ci.yml` 通过；`bump.sh` 的版本号提交之前的提交已在 main 上通过完整 CI 时（仍在运行则等它结束），标签上的 `ci.yml` 直接复用该结果，不再重复测试和构建
 2. macOS runner 先解码 Base64 格式的证书和 Apple API 私钥，再导入证书到临时钥匙串，自动选择其中唯一有效的 Developer ID Application 签名身份；解码失败、找不到或存在多个身份时直接失败，无需单独配置签名身份；然后设置无人值守签名权限，并通过 `notarytool store-credentials` 校验、保存 Apple API 凭据
 3. 仅在 runner 工作目录中改写 `mygo.json` 的 `macos.signingIdentity` 和 `macos.notarize`；仓库配置与 beta CI 不变
 4. `go tool mygo build` 签署 App、DMG，向 Apple 提交公证并等待通过，再给 DMG 和用于更新的 App 装订公证票据
 5. 构建时把发布说明写入更新清单，供应用内更新窗口显示；验证更新清单有签名且带说明，并在 macOS 上执行 `codesign`、`stapler validate` 和 Gatekeeper `spctl` 验收
-6. macOS job 无论成功或失败都执行凭据清理；签名或公证失败时该平台没有产物，不生成未签名替代包
+6. macOS 始终进入构建矩阵；六项 Secrets 齐全时执行签名、公证与 Gatekeeper 验收，否则产出未签名包并在下载说明中提示首次打开需右键允许；凭据清理在签名准备执行后运行
 7. 所有平台构建成功且 CI 通过后，汇总全部安装包、更新归档、delta 与更新清单，生成 `SHA256SUMS`，在发布说明后追加各平台下载链接，先建草稿上传全部资产，再自动发布为 latest
 
 Windows 与 Linux 都在 GitHub 的 arm 运行器（`windows-11-arm`、`ubuntu-24.04-arm`）上原生构建 arm64 产物，与 amd64 一起进入 CI 产物和正式 Release；Release 的 `install.sh` 只取 linux/amd64 那份，脚本运行时按 `uname -m` 选择对应架构的压缩包
