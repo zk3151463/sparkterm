@@ -232,7 +232,7 @@ jobs:
   build:
     needs: [preflight, release-notes]
     if: needs.preflight.outputs.skip != 'true'
-    name: build ${{ matrix.goos }}/${{ matrix.goarch }}
+    name: build ${{ matrix.goos }}/${{ join(matrix.goarch, '+') }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
