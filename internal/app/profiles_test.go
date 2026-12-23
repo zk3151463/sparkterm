@@ -146,6 +146,38 @@ func TestProfileShellFallsBack(t *testing.T) {
 	}
 }
 
+// TestRunWhenReadyTypesOnce: a profile's Run command is typed exactly once
+// once its shell is connected. Posting the command is asynchronous, so a
+// polling loop that checks a local flag right after post would resubmit the
+// command on every tick.
+func TestRunWhenReadyTypesOnce(t *testing.T) {
+	srv, sh := startScript(t, "\x1b[?2004hready")
+	a, tt := newTestApp(t)
+	c := connected(t, a, tt, srv)
+	waitFor(t, tt, "bracketed paste", func() bool { return c.s.Term.Modes().BracketedPaste })
+	sh.take()
+
+	want, err := snippetBytes("opencode", true, c.s.Term.Modes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.runWhenReady(c.id, "opencode")
+
+	// Drive frames for longer than a few profileWaitEvery ticks: a repeat
+	// would show up as another copy of the command in the shell's input.
+	var got strings.Builder
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		tt.Frame()
+		got.WriteString(sh.take())
+		time.Sleep(20 * time.Millisecond)
+	}
+	got.WriteString(sh.take())
+	if s := got.String(); s != string(want) {
+		t.Fatalf("typed %q, want %q (once)", s, want)
+	}
+}
+
 // TestProfileEntriesInNewTabMenu: the saved profiles are offered in the
 // local build's "+" menu, and none are when none are saved.
 func TestProfileEntriesInNewTabMenu(t *testing.T) {

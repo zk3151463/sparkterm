@@ -278,32 +278,35 @@ func (a *App) openProfileShell(shell session.Shell, dir string, env []string) (i
 // runWhenReady types line into pane id once its shell is connected, then
 // presses Enter. It waits for the session to come up, so a profile's
 // command is not typed into a terminal that is not there yet.
+//
+// The check runs on the UI thread through post: Post is asynchronous, so a
+// polling loop on another goroutine cannot tell from post's return whether
+// the command was typed and would submit it again on every tick. Instead
+// each check schedules the next one only while the shell is not connected,
+// so line is typed exactly once.
 func (a *App) runWhenReady(id int, line string) {
-	go func() {
-		deadline := time.Now().Add(profileWaitFor)
-		for time.Now().Before(deadline) {
-			time.Sleep(profileWaitEvery)
-			done := false
-			a.post(func() {
-				c := a.conns[id]
-				if c == nil || c.s == nil {
-					done = true // the pane is gone
+	deadline := time.Now().Add(profileWaitFor)
+	var check func()
+	check = func() {
+		a.post(func() {
+			c := a.conns[id]
+			if c == nil || c.s == nil {
+				return // the pane is gone
+			}
+			if c.s.Status().State != session.Connected {
+				if !time.Now().Before(deadline) {
+					log.Printf("sparkterm: profile command not typed: the shell did not come up in %s", profileWaitFor)
 					return
 				}
-				if c.s.Status().State != session.Connected {
-					return
-				}
-				done = true
-				if err := a.typeLine(c, line); err != nil {
-					log.Printf("sparkterm: profile command not typed: %v", err)
-				}
-			})
-			if done {
+				time.AfterFunc(profileWaitEvery, check)
 				return
 			}
-		}
-		log.Printf("sparkterm: profile command not typed: the shell did not come up in %s", profileWaitFor)
-	}()
+			if err := a.typeLine(c, line); err != nil {
+				log.Printf("sparkterm: profile command not typed: %v", err)
+			}
+		})
+	}
+	time.AfterFunc(profileWaitEvery, check)
 }
 
 // profileWaitEvery is how often a profile's command looks for its shell;
