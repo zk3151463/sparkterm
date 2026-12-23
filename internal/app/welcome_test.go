@@ -5,6 +5,7 @@ import (
 
 	"github.com/zk3151463/sparkterm/internal/assets"
 	"github.com/zk3151463/sparkterm/internal/keychain"
+	"github.com/zk3151463/sparkterm/internal/session"
 	"github.com/zk3151463/sparkterm/locales"
 )
 
@@ -51,19 +52,21 @@ func TestWelcomeQuickMigrationStates(t *testing.T) {
 	}
 }
 
-// TestWelcomeNewLocalTerminalFirst: the welcome page offers "New local
-// terminal" as the first action, and clicking it opens the profile form.
-func TestWelcomeNewLocalTerminalFirst(t *testing.T) {
+// TestWelcomeLocalTerminalActions: the welcome page offers "Open local
+// terminal" first to launch the default shell at once, alongside "New
+// local terminal…" to create a saved profile.
+func TestWelcomeLocalTerminalActions(t *testing.T) {
+	withShells(t, session.Shell{ID: "sh", Name: "Shell", Path: "/bin/sh"})
 	a, tt := newTestApp(t)
 	m := locales.In("en")
 	tt.SetSize(1000, 600)
 	tt.Frame()
-	first := mustFind(t, tt, m.NewLocalTerminal())
-	for _, other := range []string{m.QuickMigration(), m.QuickConnect(), m.NewHost()} {
+	first := mustFind(t, tt, m.OpenLocalTerminal())
+	for _, other := range []string{m.NewLocalTerminal(), m.QuickMigration(), m.QuickConnect(), m.NewHost()} {
 		r := mustFind(t, tt, other)
 		if first.Y != r.Y || first.X >= r.X {
-			t.Fatalf("%q is not first on the welcome row: new local %+v, %q %+v",
-				m.NewLocalTerminal(), first, other, r)
+			t.Fatalf("%q is not first on the welcome row: open local %+v, %q %+v",
+				m.OpenLocalTerminal(), first, other, r)
 		}
 	}
 	mustClick(t, tt, m.NewLocalTerminal())
@@ -75,6 +78,16 @@ func TestWelcomeNewLocalTerminalFirst(t *testing.T) {
 	tt.Frame()
 	if a.profiling {
 		t.Fatal("cancel did not return to the welcome page")
+	}
+	mustClick(t, tt, m.OpenLocalTerminal())
+	tt.Frame()
+	if a.profiling || len(a.conns) != 1 {
+		t.Fatalf("open local terminal did not launch the default shell: profiling=%v conns=%d", a.profiling, len(a.conns))
+	}
+	for _, c := range a.conns {
+		if c.host.ID != localID+"sh" {
+			t.Fatalf("opened %q, want the default shell", c.host.ID)
+		}
 	}
 }
 

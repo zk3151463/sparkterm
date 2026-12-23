@@ -886,6 +886,7 @@
   "durDays": "{d}日{h}時間",
   "privacyMode": "プライバシーモード：IPアドレスをマスク",
   "localTerminal": "ローカルターミナル",
+  "openLocalTerminal": "ローカルターミナルを開く",
   "localTerminalNote": "このコンピューターのシェルです。ファイル、AI、転送、メトリクスにはサーバーが必要です。",
   "monitorLocal": "メトリクスはサーバー用です。このペインはこのコンピューターのシェルです。",
   "defaultShell": "既定のシェル",

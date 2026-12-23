@@ -8973,6 +8973,16 @@ func (msgs Messages) LocalTerminal() string {
 	return Catalog.Format(msgs.locale, "localTerminal", nil)
 }
 
+// OpenLocalTerminal says "Open local terminal"
+// in the language the app shows.
+func OpenLocalTerminal() string { return In(i18n.Locale()).OpenLocalTerminal() }
+
+// OpenLocalTerminal says "Open local terminal"
+// in the language of msgs.
+func (msgs Messages) OpenLocalTerminal() string {
+	return Catalog.Format(msgs.locale, "openLocalTerminal", nil)
+}
+
 // LocalTerminalNote says "A shell on this computer. Files, AI, forwards and metrics need a server."
 // in the language the app shows.
 func LocalTerminalNote() string { return In(i18n.Locale()).LocalTerminalNote() }

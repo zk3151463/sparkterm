@@ -886,6 +886,7 @@
   "durDays": "{d} 天 {h} 小時",
   "privacyMode": "隱私模式：隱藏 IP 地址",
   "localTerminal": "本地終端機",
+  "openLocalTerminal": "開啟本地終端機",
   "localTerminalNote": "本機的 shell。檔案、AI、連接埠轉發和監視需要連線伺服器。",
   "monitorLocal": "監視僅適用於伺服器，此面板是本機的 shell。",
   "defaultShell": "預設 Shell",
