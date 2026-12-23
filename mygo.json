@@ -1,7 +1,7 @@
 {
   "name": "SparkTerm",
   "identifier": "com.manke.sparkterm",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "icon": "resources/icon.png",
   "out": "build",
   "i18n": { "dir": "locales", "source": "en" },
