@@ -20,13 +20,13 @@ func TestThemeSource(t *testing.T) {
 	}
 }
 
-func TestPlatformExposesRemoteFeaturesWithLocalDefault(t *testing.T) {
+func TestPlatformExposesRemoteFeaturesWithNoTerminalOnStart(t *testing.T) {
 	p := platform()
 	if p.LocalOnly {
 		t.Fatal("SSH/RDP/SFTP are still hidden by LocalOnly")
 	}
-	if !p.OpenLocalOnStartDefault {
-		t.Fatal("a fresh install does not default to a local terminal")
+	if p.OpenLocalOnStartDefault {
+		t.Fatal("a fresh install opens a terminal by default")
 	}
 	if p.Updates == nil {
 		t.Fatal("the in-app updater is not connected")

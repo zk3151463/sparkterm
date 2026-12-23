@@ -81,10 +81,10 @@ func platform() app.Platform {
 		WatchNetwork: netwatch.Watch,
 		Awake:        awake.System(),
 		WatchSleep:   watchSleep,
-		// SSH, RDP and SFTP are available, but a fresh install still opens
-		// with a local terminal rather than a saved remote host.
+		// SSH, RDP and SFTP are available, and a fresh install starts with
+		// no pane open: the user chooses what to open.
 		LocalOnly:               false,
-		OpenLocalOnStartDefault: true,
+		OpenLocalOnStartDefault: false,
 	}
 }
 

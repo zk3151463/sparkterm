@@ -833,8 +833,8 @@ func (a *App) loadData() error {
 				errs = append(errs, err)
 			}
 		} else if os.IsNotExist(err) {
-			// A fresh install keeps the local terminal as its starting
-			// point even though SSH, RDP and SFTP are available.
+			// A fresh install follows the build's default: normally no
+			// terminal is opened until the user opens one.
 			a.settings.OpenLocalOnStart = p.OpenLocalOnStartDefault
 		} else {
 			errs = append(errs, err)
