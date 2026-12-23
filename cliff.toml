@@ -1,9 +1,12 @@
-# Release notes: release.yml runs git-cliff --latest on a v<version> tag,
-# which lists the commits since the previous tag, grouped by type. The
+# Release notes: release.yml runs git-cliff on a v<version> tag to build a
+# full changelog with a "## <version>" section for every stable tag, so the
+# update manifests and clients can fetch the notes of any version. The
 # comment before each group name only orders the groups.
 [changelog]
 header = ""
 body = """
+{% if version %}## {{ version | trim_start_matches(pat="v") }}{% else %}## Unreleased{% endif %}
+
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | striptags | trim | upper_first }}
 {% for commit in commits %}

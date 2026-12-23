@@ -5,8 +5,10 @@ name: Release
 # waits for ci.yml to pass on the tag, then publishes the release as latest
 # with every asset at once: MyGo's GitHub Releases channel reads
 # update-<os>-<arch>.json from releases/latest/download/. The notes come from
-# cliff.toml: the release gets them with download links, the update window
-# without.
+# cliff.toml: CHANGELOG.md holds a "## <version>" section for every stable
+# release (attached to the release and used by mygo build to pick that
+# version's notes), while the release body holds the newest version's notes
+# with download links.
 #
 # Signing is optional so a release can be published from GitHub alone,
 # without a local upload:
@@ -114,22 +116,31 @@ jobs:
         id: cliff
         with:
           config: cliff.toml
-          args: --latest --strip header
+          args: --strip header
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      # release-notes.md is the release body, before the download links;
-      # CHANGELOG.md is its "## <version>" section, which mygo build puts
-      # into the update manifests for the update window.
+      # CHANGELOG.md has a "## <version>" section for every stable tag:
+      # mygo build picks the section of the version it builds for the update
+      # manifests, and the release attaches it so any version's notes can be
+      # fetched. release-notes.md is the newest version's section (before the
+      # download links) for the release body.
       - name: Write release notes
         env:
           RELEASE_NOTES: ${{ steps.cliff.outputs.content }}
         run: |
           mkdir -p release-notes
-          printf '%s\n' "$RELEASE_NOTES" > release-notes/release-notes.md
+          printf '%s\n' "$RELEASE_NOTES" > release-notes/CHANGELOG.md
+          if ! grep -q '[^[:space:]]' release-notes/CHANGELOG.md; then
+            printf '## %s\n\nBuilds for macOS, Windows and Linux.\n' "$VERSION" > release-notes/CHANGELOG.md
+          fi
+          awk -v v="$VERSION" '
+            $0 == "## " v { show = 1; next }
+            show && /^## / { exit }
+            show { print }
+          ' release-notes/CHANGELOG.md > release-notes/release-notes.md
           if ! grep -q '[^[:space:]]' release-notes/release-notes.md; then
             printf 'Builds for macOS, Windows and Linux.\n' > release-notes/release-notes.md
           fi
-          { printf '## %s\n\n' "$VERSION"; cat release-notes/release-notes.md; } > release-notes/CHANGELOG.md
           cat release-notes/release-notes.md
       - uses: actions/upload-artifact@v7
         with:
@@ -308,6 +319,8 @@ jobs:
         with:
           name: release-notes
           path: release-notes
+      - name: Add the full changelog to the release assets
+        run: cp release-notes/CHANGELOG.md dist/CHANGELOG.md
       - name: Write checksums
         run: |
           sums="$(cd dist && sha256sum -- *)"
