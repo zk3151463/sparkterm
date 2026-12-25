@@ -131,7 +131,10 @@ type Session struct {
 	wake      chan struct{}
 	closed    bool
 	started   bool
-	done      chan struct{}
+	// restarting is set while the previous loop is finishing and the
+	// replacement has not started yet.
+	restarting bool
+	done       chan struct{}
 
 	// probe, when set, is how often to measure keepalive round trip
 	// while a metrics bar is on screen. Zero uses KeepAlive.
@@ -298,7 +301,7 @@ func (s *Session) Start() {
 // session is open; s.mu must be held. The loop closes the done channel
 // that was current when it started, never one a later Reconnect installs.
 func (s *Session) startLocked() {
-	if s.started || s.closed {
+	if s.started || s.closed || s.restarting {
 		return
 	}
 	s.started = true
@@ -310,6 +313,11 @@ func (s *Session) startLocked() {
 // Reconnect connects again now: after a failure, after the connection was
 // lost, or while waiting for the next automatic attempt. The user does
 // this after fixing what failed (trusting a host key, typing a password).
+//
+// It never blocks the caller: the UI calls it while drawing frames, and a
+// loop that is still on its way out may need that same thread. Each call
+// only retires the failed loop once; the replacement starts when the old
+// loop has closed its channel.
 func (s *Session) Reconnect() {
 	s.mu.Lock()
 	if s.closed {
@@ -332,21 +340,30 @@ func (s *Session) Reconnect() {
 		}
 		return
 	}
-	// The loop that reported the state closes old on its way out. Retire
-	// it and install the next loop's channel under the same lock, so a
-	// concurrent Start or Reconnect never reuses one already closed or
-	// about to be; then wait for it to finish before starting the next.
+	// Claim the restart under the lock and move the status off the failed
+	// state right away, so a frame drawn before the new loop starts does
+	// not mistake this session for one that still needs reconnecting.
 	old := s.done
 	s.started = false
+	s.restarting = true
 	s.done = make(chan struct{})
+	s.status.State, s.status.Err, s.status.Attempt, s.status.Retry = Connecting, nil, 0, time.Time{}
 	s.mu.Unlock()
-	<-old
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.closed || s.started {
-		return
-	}
-	s.startLocked()
+	s.changed()
+	go func() {
+		<-old
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.restarting = false
+		if s.closed {
+			close(s.done)
+			return
+		}
+		if s.started {
+			return
+		}
+		s.startLocked()
+	}()
 }
 
 // Close ends the session for good.

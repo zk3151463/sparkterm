@@ -604,6 +604,52 @@ func TestCdLine(t *testing.T) {
 	}
 }
 
+// TestReconnectDoesNotWaitForOldLoop: Reconnect is called from the UI
+// thread while frames are drawn. A loop still finishing its failure (its
+// OnChange notification has not returned, so its done channel is still
+// open) must not block that caller; the replacement starts afterwards.
+func TestReconnectDoesNotWaitForOldLoop(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	ln.Close()
+	s := New(Config{Addr: addr, User: "demo", Credentials: password("secret")}, Options{}, 80, 24)
+	block, entered := make(chan struct{}), make(chan struct{}, 4)
+	s.OnChange = func() {
+		if s.Status().State == Failed {
+			select {
+			case entered <- struct{}{}:
+			default:
+			}
+			<-block
+		}
+	}
+	s.Start()
+	select {
+	case <-entered:
+	case <-time.After(10 * time.Second):
+		t.Fatal("session did not report its failure")
+	}
+	done := make(chan struct{})
+	go func() {
+		s.Reconnect()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Reconnect blocked while the old loop was finishing")
+	}
+	if st := s.Status(); st.State != Connecting {
+		t.Fatalf("state after Reconnect = %v, want Connecting", st.State)
+	}
+	close(block)
+	waitState(t, s, Failed)
+	s.Close()
+}
+
 // TestConcurrentReconnectFinishesCleanly: many Reconnect calls on a
 // failed session must start one loop at a time and never close the same
 // done channel twice (a panic that used to take the process down).
