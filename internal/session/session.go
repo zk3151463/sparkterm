@@ -290,15 +290,21 @@ func (s *Session) setStatus(fn func(st *Status)) {
 // Start connects the session in the background.
 func (s *Session) Start() {
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.startLocked()
+}
+
+// startLocked starts a connection loop when none is running and the
+// session is open; s.mu must be held. The loop closes the done channel
+// that was current when it started, never one a later Reconnect installs.
+func (s *Session) startLocked() {
 	if s.started || s.closed {
-		s.mu.Unlock()
 		return
 	}
 	s.started = true
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
-	s.mu.Unlock()
-	go s.run(ctx)
+	go s.run(ctx, s.done)
 }
 
 // Reconnect connects again now: after a failure, after the connection was
@@ -311,25 +317,36 @@ func (s *Session) Reconnect() {
 		return
 	}
 	if !s.started {
+		s.startLocked()
 		s.mu.Unlock()
-		s.Start()
 		return
 	}
 	st := s.status.State
-	s.mu.Unlock()
-	switch st {
-	case Reconnecting:
-		select {
-		case s.wake <- struct{}{}:
-		default:
-		}
-	case Disconnected, Failed, Exited:
-		s.mu.Lock()
-		s.started = false
-		s.done = make(chan struct{})
+	if st != Disconnected && st != Failed && st != Exited {
 		s.mu.Unlock()
-		s.Start()
+		if st == Reconnecting {
+			select {
+			case s.wake <- struct{}{}:
+			default:
+			}
+		}
+		return
 	}
+	// The loop that reported the state closes old on its way out. Retire
+	// it and install the next loop's channel under the same lock, so a
+	// concurrent Start or Reconnect never reuses one already closed or
+	// about to be; then wait for it to finish before starting the next.
+	old := s.done
+	s.started = false
+	s.done = make(chan struct{})
+	s.mu.Unlock()
+	<-old
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed || s.started {
+		return
+	}
+	s.startLocked()
 }
 
 // Close ends the session for good.
@@ -426,11 +443,9 @@ func (s *Session) isClosed() bool {
 	return s.closed
 }
 
-// run connects, runs the shell and reconnects until the session ends.
-func (s *Session) run(ctx context.Context) {
-	s.mu.Lock()
-	done := s.done
-	s.mu.Unlock()
+// run connects, runs the shell and reconnects until the session ends. It
+// closes the done channel passed for it and no other.
+func (s *Session) run(ctx context.Context, done chan struct{}) {
 	defer close(done)
 	attempt := 0
 	for {

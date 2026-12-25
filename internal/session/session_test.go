@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -600,5 +601,29 @@ func TestCdLine(t *testing.T) {
 		if got := cdLine(dir); got != want {
 			t.Errorf("cdLine(%q) = %q, want %q", dir, got, want)
 		}
+	}
+}
+
+// TestConcurrentReconnectFinishesCleanly: many Reconnect calls on a
+// failed session must start one loop at a time and never close the same
+// done channel twice (a panic that used to take the process down).
+func TestConcurrentReconnectFinishesCleanly(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	ln.Close()
+	s := New(Config{Addr: addr, User: "demo", Credentials: password("secret")}, Options{}, 80, 24)
+	defer s.Close()
+	s.Start()
+	waitState(t, s, Failed)
+	for range 5 {
+		var wg sync.WaitGroup
+		for range 16 {
+			wg.Go(s.Reconnect)
+		}
+		wg.Wait()
+		waitState(t, s, Failed)
 	}
 }
