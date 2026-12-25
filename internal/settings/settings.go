@@ -273,6 +273,10 @@ type Settings struct {
 	// for the user. Unset takes DefaultMaxToolCalls; a pointer to 0 runs
 	// without a limit.
 	AIMaxToolCalls *int `json:"aiMaxToolCalls,omitempty"`
+	// AIDailyTokenBudget caps the tokens the built-in assistants may use
+	// per day across providers; 0 means no limit. A turn warns at the
+	// budget's 80% and does not start once it is reached.
+	AIDailyTokenBudget int `json:"aiDailyTokenBudget,omitempty"`
 	// AIRedact masks suspected private keys and tokens before they are
 	// sent to a model. The default is on; false is stored so it survives.
 	AIRedact bool `json:"aiRedact"`
@@ -876,6 +880,10 @@ type AIProvider struct {
 	// Proxy is how the requests go out: "" the system's proxy settings,
 	// ProxyDirect none, else a proxy's ID.
 	Proxy string `json:"proxy,omitempty"`
+	// Fallbacks are provider IDs tried in order when this provider's
+	// request fails before any reply arrives (a network error, a timeout,
+	// a rate limit or a server error). Each keeps its own model and key.
+	Fallbacks []string `json:"fallbacks,omitempty"`
 }
 
 // The external AI tools whose provider and model can be switched.
@@ -1001,6 +1009,13 @@ func ReviewThreshold(s string) float64 {
 const (
 	AIMaxTokensMax = 1_000_000
 	AIModelsMax    = 1000
+)
+
+// AIDailyTokenBudgetMax bounds AIDailyTokenBudget; AIBudgetWarnPercent is
+// the share of the daily budget at which a turn warns first.
+const (
+	AIDailyTokenBudgetMax = 1_000_000_000
+	AIBudgetWarnPercent   = 80
 )
 
 // DefaultMaxToolCalls is how many tool calls one AI turn runs before it
@@ -1446,6 +1461,30 @@ func (s *Settings) normalizeAI(d Settings) {
 			known[id] = true
 		}
 	}
+	// A fallback must be another chat provider that still exists.
+	for i := range s.AIProviders {
+		p := &s.AIProviders[i]
+		if len(p.Fallbacks) == 0 {
+			continue
+		}
+		var keep []string
+		for _, id := range p.Fallbacks {
+			if id == p.ID || !known[id] {
+				continue
+			}
+			if q := s.provider(id); q == nil || !q.CanChat() {
+				continue
+			}
+			keep = append(keep, id)
+		}
+		p.Fallbacks = keep
+	}
+	switch {
+	case s.AIDailyTokenBudget < 0:
+		s.AIDailyTokenBudget = 0
+	case s.AIDailyTokenBudget > AIDailyTokenBudgetMax:
+		s.AIDailyTokenBudget = AIDailyTokenBudgetMax
+	}
 	s.normalizeReview()
 	s.AIDefaultProvider = strings.TrimSpace(s.AIDefaultProvider)
 	if p := s.provider(s.AIDefaultProvider); p == nil || !p.CanChat() {
@@ -1525,6 +1564,7 @@ func (p *AIProvider) normalize() {
 		p.Models = p.Models[:AIModelsMax]
 	}
 	p.Headers = cleanHeaders(p.Headers)
+	p.Fallbacks = cleanList(p.Fallbacks)
 }
 
 func cleanList(in []string) []string {

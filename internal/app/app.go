@@ -40,6 +40,7 @@ import (
 	"github.com/zk3151463/sparkterm/internal/rdplaunch"
 	"github.com/zk3151463/sparkterm/internal/session"
 	"github.com/zk3151463/sparkterm/internal/settings"
+	"github.com/zk3151463/sparkterm/internal/snapshots"
 	"github.com/zk3151463/sparkterm/internal/termlog"
 	"github.com/zk3151463/sparkterm/internal/theme"
 	"github.com/zk3151463/sparkterm/internal/updater"
@@ -87,12 +88,13 @@ type Platform struct {
 	DataDir string
 	Version string
 	// Secrets stores only the random master key; failures keep the app locked.
-	Secrets        keychain.Backend
-	SecretLockPath string
-	SecretScope    string
-	StartupError   error
-	ResolveStorage func() (StoragePaths, error)
-	Updates        updater.Backend
+	Secrets              keychain.Backend
+	SecretLockPath       string
+	SecretScope          string
+	SecretFallbackScopes []string
+	StartupError         error
+	ResolveStorage       func() (StoragePaths, error)
+	Updates              updater.Backend
 	// SetTheme and SetLocale apply the user's choice to the window.
 	SetTheme  func(theme.Mode)
 	SetLocale func(tag string)
@@ -128,8 +130,8 @@ type Platform struct {
 	// Awake is the system's hold that keeps the computer from sleeping
 	// while files transfer (awake.System); nil holds nothing.
 	Awake awake.Backend
-	// WatchSleep calls fn, on any goroutine, each time the screen locks
-	// or the computer goes to sleep, until stop; nil tells nothing.
+	// WatchSleep is an optional startup hook called once while independent
+	// services start; tests use it to pause startup, production leaves it nil.
 	WatchSleep func(fn func()) (stop func())
 	// Relaunch quits the app and starts it again, unless the quit is
 	// cancelled; nil can't.
@@ -649,8 +651,25 @@ type App struct {
 	audit *audit.Log
 	// aiRecent is the AI pane last used on a host, by host ID.
 	aiRecent map[string]int
-	aiLines  float64
-	aiDays   float64
+	// snapStore keeps the files an AI turn changed before it changed them;
+	// snapBuilds holds the snapshot of each running turn, by pane id. Under
+	// snapMu. snapLast is the newest snapshot of each pane; snapAvail and
+	// snapChecked cache whether a pane has a snapshot to roll back to, read
+	// on the UI thread.
+	snapMu      sync.Mutex
+	snapStore   *snapshots.Store
+	snapBuilds  map[int]*snapshots.Builder
+	snapLast    map[int]string
+	snapAvail   map[int]bool
+	snapChecked map[int]bool
+	// usage is the built-in assistants' token use per day, kept in
+	// aiusage.json and guarded by aiUsageMu; aiBudget is the daily budget
+	// field in settings.
+	aiUsageMu  sync.Mutex
+	aiUsageLog *aiUsageFile
+	aiBudget   float64
+	aiLines    float64
+	aiDays     float64
 	// aiWait is the AI request timeout field, in seconds.
 	aiWait float64
 	// aiCalls is the tool-call limit field, empty for the default.
@@ -764,8 +783,6 @@ type App struct {
 	masterPw     *masterPwForm
 	masterPwOpen bool
 	masterPwHold focusHold
-	// lock is the app lock in front of the windows
-	lock appLock
 	// cloud is what this device knows of the places it backs up to, read
 	// once; cloudCtx ends their requests when the app closes. target is
 	// the backup location sheet open, remotes the sheet of a place's
@@ -910,6 +927,7 @@ func (a *App) syncChoices() {
 	a.aiLines = float64(a.settings.AIContextLines)
 	a.aiDays = float64(a.settings.AIAuditRetentionDays)
 	a.aiWait = float64(a.settings.AIRequestTimeout)
+	a.aiBudget = float64(a.settings.AIDailyTokenBudget)
 	a.aiCalls = maxToolCallsText(a.settings.AIMaxToolCalls)
 	a.mcpPort = float64(a.settings.MCPPort)
 }
@@ -1051,11 +1069,11 @@ func (a *App) Start() {
 		a.p.SetLocale(a.settings.Language)
 	}
 	if !a.ready() {
-		a.unlock.modal = true
-		return
+		if err := a.prepareStorage(); err != nil {
+			a.unlock.err = err
+		}
 	}
 	a.startIndependent()
-	a.probeUnlock()
 }
 
 func (a *App) applyWindowSettings() {
@@ -1065,6 +1083,14 @@ func (a *App) applyWindowSettings() {
 	if a.p.SetLocale != nil && a.settings.Language != "" {
 		a.p.SetLocale(a.settings.Language)
 	}
+}
+
+// watchSleep runs the optional startup hook, when supplied.
+func (a *App) watchSleep() {
+	if a.p.WatchSleep == nil {
+		return
+	}
+	a.p.WatchSleep(func() {})
 }
 
 // startIndependent starts work that does not access saved secrets.
@@ -1163,9 +1189,6 @@ func (a *App) Close() {
 	a.cloudStop()
 	if a.netStop != nil {
 		a.netStop()
-	}
-	if a.lock.stopSleep != nil {
-		a.lock.stopSleep()
 	}
 	a.stopCollectors()
 	a.stopMCP()

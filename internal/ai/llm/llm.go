@@ -102,7 +102,22 @@ type Message struct {
 	Opaque       json.RawMessage
 	OpaqueFormat string
 	OpaqueModel  string
+	// Usage is the tokens the provider reported for the call that made
+	// this message; Reported is false when the endpoint sent none.
+	Usage Usage
 }
+
+// Usage is the token count of one completion as its provider reports it.
+// InputTokens counts the prompt, including cached input; OutputTokens the
+// reply, including reasoning the provider bills as output.
+type Usage struct {
+	InputTokens  int
+	OutputTokens int
+	Reported     bool
+}
+
+// Total is the tokens of the completion.
+func (u Usage) Total() int { return u.InputTokens + u.OutputTokens }
 
 // Part is one file sent with a user message: an image or a PDF.
 type Part struct {
@@ -248,6 +263,13 @@ func (c *Client) Stream(ctx context.Context, req Request, emit func(Event)) (Mes
 	ctx, w := watch(ctx, c.Timeout)
 	defer w.stop()
 	resp, err := c.do(ctx, http.MethodPost, path, nil, payload)
+	if err != nil && c.format() == FormatChat && chatUsageRefused(err) {
+		// Some compatible endpoints refuse stream_options: ask again
+		// without it and estimate the tokens instead of asking for them.
+		if plain, perr := c.chatPayloadUsage(req, false); perr == nil {
+			resp, err = c.do(ctx, http.MethodPost, path, nil, plain)
+		}
+	}
 	if err != nil {
 		return Message{}, w.err(err)
 	}
@@ -267,6 +289,16 @@ func (c *Client) Stream(ctx context.Context, req Request, emit func(Event)) (Mes
 		msg.OpaqueFormat, msg.OpaqueModel = c.format(), model
 	}
 	return msg, nil
+}
+
+// chatUsageRefused reports whether err is an endpoint rejecting the
+// stream_options field asked for token reporting.
+func chatUsageRefused(err error) bool {
+	var api *APIError
+	if !errors.As(err, &api) || (api.Status != http.StatusBadRequest && api.Status != http.StatusUnprocessableEntity) {
+		return false
+	}
+	return strings.Contains(strings.ToLower(api.Message), "stream_options")
 }
 
 // opaque returns m's replay data when it was produced by this format and model.

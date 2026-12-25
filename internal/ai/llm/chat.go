@@ -17,10 +17,20 @@ func (c *Client) maxTokens(req Request) int {
 }
 
 func (c *Client) chatPayload(req Request) ([]byte, error) {
+	return c.chatPayloadUsage(req, true)
+}
+
+// chatPayloadUsage builds a streaming Chat Completions request. With usage
+// set it asks for the final usage chunk (stream_options.include_usage), as
+// OpenAI only reports tokens for a stream when asked.
+func (c *Client) chatPayloadUsage(req Request, usage bool) ([]byte, error) {
 	body := map[string]any{
 		"model":    req.Model,
 		"messages": chatMessages(req.Messages),
 		"stream":   true,
+	}
+	if usage {
+		body["stream_options"] = map[string]any{"include_usage": true}
 	}
 	if c.Temperature != nil {
 		body["temperature"] = *c.Temperature
@@ -148,9 +158,31 @@ type chatChunk struct {
 		} `json:"delta"`
 		FinishReason string `json:"finish_reason"`
 	} `json:"choices"`
+	Usage *chatUsage `json:"usage"`
 	Error *struct {
 		Message string `json:"message"`
 	} `json:"error"`
+}
+
+// chatUsage is the usage object of Chat Completions (prompt_tokens and
+// completion_tokens), with the input_tokens and output_tokens names some
+// compatible endpoints use instead.
+type chatUsage struct {
+	PromptTokens     int `json:"prompt_tokens"`
+	CompletionTokens int `json:"completion_tokens"`
+	InputTokens      int `json:"input_tokens"`
+	OutputTokens     int `json:"output_tokens"`
+}
+
+func (u *chatUsage) usage() Usage {
+	if u == nil {
+		return Usage{}
+	}
+	in, out := u.PromptTokens, u.CompletionTokens
+	if in == 0 && out == 0 {
+		in, out = u.InputTokens, u.OutputTokens
+	}
+	return Usage{InputTokens: in, OutputTokens: out, Reported: in > 0 || out > 0}
 }
 
 type callAcc struct {
@@ -176,6 +208,9 @@ func (c *Client) readChat(br *bufioReader, emit func(Event)) (Message, error) {
 		}
 		if ch.Error != nil && ch.Error.Message != "" {
 			return c.streamError(ch.Error.Message)
+		}
+		if ch.Usage != nil {
+			msg.Usage = ch.Usage.usage()
 		}
 		if len(ch.Choices) == 0 {
 			return nil
@@ -254,6 +289,7 @@ func (c *Client) decodeChatJSON(b []byte, emit func(Event)) (Message, error) {
 			} `json:"message"`
 			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
+		Usage *chatUsage `json:"usage"`
 		Error *struct {
 			Message string `json:"message"`
 		} `json:"error"`
@@ -271,7 +307,7 @@ func (c *Client) decodeChatJSON(b []byte, emit func(Event)) (Message, error) {
 	if ch.Message == nil {
 		return Message{}, fmt.Errorf("%w: choice has no message", ErrProtocol)
 	}
-	msg := Message{Content: ch.Message.Content, Finish: ch.FinishReason}
+	msg := Message{Content: ch.Message.Content, Finish: ch.FinishReason, Usage: parsed.Usage.usage()}
 	for _, tc := range ch.Message.ToolCalls {
 		msg.ToolCalls = append(msg.ToolCalls, ToolCall{ID: tc.ID, Name: tc.Function.Name, Arguments: tc.Function.Arguments})
 	}

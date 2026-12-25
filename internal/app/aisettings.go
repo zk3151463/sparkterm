@@ -44,6 +44,8 @@ type providerForm struct {
 	hold     focusHold
 	// proxy is the proxy choice (settings.AIProvider.Proxy)
 	proxy string
+	// fallbacks are the provider IDs tried after this one (AIProvider.Fallbacks).
+	fallbacks []string
 }
 
 // providerFormats are the wire formats in the order the sheet lists them.
@@ -65,7 +67,7 @@ func formatIndex(format string) int {
 func (f *providerForm) provider(id string) settings.AIProvider {
 	p := settings.AIProvider{ID: id, Name: strings.TrimSpace(f.name), Format: providerFormats[f.format],
 		BaseURL: strings.TrimSpace(f.base), Model: strings.TrimSpace(f.model), Models: f.models,
-		LegacyMaxTokens: f.legacy && f.format == 0, Proxy: f.proxy}
+		LegacyMaxTokens: f.legacy && f.format == 0, Proxy: f.proxy, Fallbacks: append([]string(nil), f.fallbacks...)}
 	if f.useTemp {
 		v := f.temp
 		p.Temperature = &v
@@ -174,6 +176,12 @@ func (a *App) aiSettings(c *ui.Context, m locales.Messages, tok theme.Tokens, s 
 		g.row(m.AiRequestTimeout(), m.AiRequestTimeoutNote(), func() {
 			if formNumberInput(c.Key("aiwait"), &a.aiWait, settings.AIRequestTimeoutMin, settings.AIRequestTimeoutMax, 10, m.AiRequestTimeout(), false) {
 				s.AIRequestTimeout = int(a.aiWait)
+				*changed = true
+			}
+		})
+		g.row(m.AiDailyBudget(), a.aiUsageSummary(m), func() {
+			if formNumberInput(c.Key("aibudget"), &a.aiBudget, 0, settings.AIDailyTokenBudgetMax, 10000, m.AiDailyBudget(), false) {
+				s.AIDailyTokenBudget = int(a.aiBudget)
 				*changed = true
 			}
 		})
@@ -312,6 +320,7 @@ func (a *App) openProvider(p *settings.AIProvider) {
 		f.id, f.name, f.base, f.model = p.ID, p.Name, p.BaseURL, p.Model
 		f.format, f.models, f.legacy = formatIndex(p.Format), append([]string(nil), p.Models...), p.LegacyMaxTokens
 		f.proxy = p.Proxy
+		f.fallbacks = append([]string(nil), p.Fallbacks...)
 		if p.Temperature != nil {
 			f.useTemp, f.temp = true, *p.Temperature
 		}
@@ -487,6 +496,40 @@ func (a *App) providerAdvanced(c *ui.Context, m locales.Messages, tok theme.Toke
 			formTextArea(c.Key("ap:hdr"), &f.headers).Label(m.AiHeaders()).FillWidth().Height(72).Placeholder("X-Title: SparkTerm")
 		})
 		ui.Text(c, m.AiHeadersNote()).FontSize(theme.Caption).FillWidth().TextColor(tok.TextMuted)
+		ui.Field(c, m.AiFallbackSection(), func() {
+			a.providerFallbacks(c, m, tok, f)
+		})
+	})
+}
+
+// providerFallbacks edits which other providers answer when this one
+// fails before any reply arrives.
+func (a *App) providerFallbacks(c *ui.Context, m locales.Messages, tok theme.Tokens, f *providerForm) {
+	var others []settings.AIProvider
+	for _, p := range a.settings.AIProviders {
+		if p.ID != f.id && p.CanChat() {
+			others = append(others, p)
+		}
+	}
+	ui.Column(c).Gap(theme.Space(1)).FillWidth().Children(func() {
+		ui.Text(c, m.AiFallbackNote()).FontSize(theme.Caption).FillWidth().TextColor(tok.TextMuted)
+		if len(others) == 0 {
+			ui.Text(c, m.AiFallbackNone()).FontSize(theme.Caption).FillWidth().TextColor(tok.TextMuted)
+			return
+		}
+		for _, p := range others {
+			p := p
+			on := slices.Contains(f.fallbacks, p.ID)
+			if formSwitch(c.Key("ap:fb:"+p.ID), &on).Label(providerLabel(p)).Changed() {
+				if on {
+					if !slices.Contains(f.fallbacks, p.ID) {
+						f.fallbacks = append(f.fallbacks, p.ID)
+					}
+				} else {
+					f.fallbacks = slices.DeleteFunc(f.fallbacks, func(id string) bool { return id == p.ID })
+				}
+			}
+		}
 	})
 }
 
@@ -616,9 +659,13 @@ func (a *App) deleteProvider(id string) error {
 	s := a.settings
 	next := make([]settings.AIProvider, 0, len(s.AIProviders))
 	for _, p := range s.AIProviders {
-		if p.ID != id {
-			next = append(next, p)
+		if p.ID == id {
+			continue
 		}
+		if slices.Contains(p.Fallbacks, id) {
+			p.Fallbacks = slices.DeleteFunc(append([]string(nil), p.Fallbacks...), func(x string) bool { return x == id })
+		}
+		next = append(next, p)
 	}
 	s.AIProviders = next
 	if s.AIReviewProvider == id {

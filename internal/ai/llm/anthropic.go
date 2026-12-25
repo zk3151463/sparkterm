@@ -145,7 +145,11 @@ type antEvent struct {
 	Type         string    `json:"type"`
 	Index        int       `json:"index"`
 	ContentBlock *antBlock `json:"content_block"`
-	Delta        *struct {
+	Message      *struct {
+		Usage *antUsage `json:"usage"`
+	} `json:"message"`
+	Usage *antUsage `json:"usage"`
+	Delta *struct {
 		Type        string `json:"type"`
 		Text        string `json:"text"`
 		Thinking    string `json:"thinking"`
@@ -156,6 +160,40 @@ type antEvent struct {
 	Error *struct {
 		Message string `json:"message"`
 	} `json:"error"`
+}
+
+// antUsage is the token count of an Anthropic message. Input tokens come
+// with message_start and output tokens with message_delta; either may be
+// missing from a delta, so they are merged. Cached prompt tokens are
+// reported apart from input_tokens and count as input here.
+type antUsage struct {
+	InputTokens              int `json:"input_tokens"`
+	OutputTokens             int `json:"output_tokens"`
+	CacheCreationInputTokens int `json:"cache_creation_input_tokens"`
+	CacheReadInputTokens     int `json:"cache_read_input_tokens"`
+}
+
+func (u *antUsage) merge(v *antUsage) {
+	if v == nil {
+		return
+	}
+	if v.InputTokens > 0 {
+		u.InputTokens = v.InputTokens
+	}
+	if v.OutputTokens > 0 {
+		u.OutputTokens = v.OutputTokens
+	}
+	if v.CacheCreationInputTokens > 0 {
+		u.CacheCreationInputTokens = v.CacheCreationInputTokens
+	}
+	if v.CacheReadInputTokens > 0 {
+		u.CacheReadInputTokens = v.CacheReadInputTokens
+	}
+}
+
+func (u antUsage) usage() Usage {
+	in := u.InputTokens + u.CacheCreationInputTokens + u.CacheReadInputTokens
+	return Usage{InputTokens: in, OutputTokens: u.OutputTokens, Reported: in > 0 || u.OutputTokens > 0}
 }
 
 // antAcc is one content block as it streams.
@@ -175,6 +213,7 @@ func (c *Client) readAnthropic(br *bufioReader, emit func(Event)) (Message, erro
 		var parsed struct {
 			Content    []antBlock `json:"content"`
 			StopReason string     `json:"stop_reason"`
+			Usage      *antUsage  `json:"usage"`
 			Error      *struct {
 				Message string `json:"message"`
 			} `json:"error"`
@@ -186,14 +225,20 @@ func (c *Client) readAnthropic(br *bufioReader, emit func(Event)) (Message, erro
 			return Message{}, c.streamError(parsed.Error.Message)
 		}
 		msg, err := antMessage(parsed.Content, parsed.StopReason)
-		if err == nil && emit != nil && msg.Content != "" {
-			emit(Event{Content: msg.Content})
+		if err == nil {
+			var u antUsage
+			u.merge(parsed.Usage)
+			msg.Usage = u.usage()
+			if emit != nil && msg.Content != "" {
+				emit(Event{Content: msg.Content})
+			}
 		}
 		return msg, err
 	}
 	var (
 		blocks  = map[int]*antAcc{}
 		stop    string
+		usage   antUsage
 		stopped bool
 	)
 	err := consumeSSE(br.Reader, func(data string) error {
@@ -211,6 +256,10 @@ func (c *Client) readAnthropic(br *bufioReader, emit func(Event)) (Message, erro
 				msg = ev.Error.Message
 			}
 			return c.streamError(msg)
+		case "message_start":
+			if ev.Message != nil {
+				usage.merge(ev.Message.Usage)
+			}
 		case "content_block_start":
 			if ev.ContentBlock == nil || ev.Index < 0 || blocks[ev.Index] != nil {
 				return fmt.Errorf("%w: bad content block", ErrProtocol)
@@ -252,6 +301,7 @@ func (c *Client) readAnthropic(br *bufioReader, emit func(Event)) (Message, erro
 			if ev.Delta != nil && ev.Delta.StopReason != "" {
 				stop = ev.Delta.StopReason
 			}
+			usage.merge(ev.Usage)
 		case "message_stop":
 			stopped = true
 		}
@@ -284,7 +334,11 @@ func (c *Client) readAnthropic(br *bufioReader, emit func(Event)) (Message, erro
 		}
 		content = append(content, b)
 	}
-	return antMessage(content, stop)
+	msg, err := antMessage(content, stop)
+	if err == nil {
+		msg.Usage = usage.usage()
+	}
+	return msg, err
 }
 
 // antMessage builds the assistant message from its content blocks.

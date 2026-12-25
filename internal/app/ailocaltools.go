@@ -131,6 +131,10 @@ func (l *localTools) search(ctx context.Context, dir, query string) (string, int
 }
 
 func (l *localTools) write(ctx context.Context, p, content string) (string, int, error) {
+	if l.a != nil && l.c != nil {
+		// Keep the file as it is, so the turn can be rolled back.
+		l.a.captureAISnapshot(l.c.id, p)
+	}
 	was := l.vers[p]
 	if _, err := l.files.WriteContext(ctx, p, []byte(content), was); err != nil {
 		if errors.Is(err, sftpsvc.ErrChanged) {

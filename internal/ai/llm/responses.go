@@ -109,9 +109,16 @@ type respItem struct {
 	Encrypted string `json:"encrypted_content"`
 }
 
+type respUsage struct {
+	InputTokens  int `json:"input_tokens"`
+	OutputTokens int `json:"output_tokens"`
+	TotalTokens  int `json:"total_tokens"`
+}
+
 type respObject struct {
 	Status            string            `json:"status"`
 	Output            []json.RawMessage `json:"output"`
+	Usage             *respUsage        `json:"usage"`
 	IncompleteDetails *struct {
 		Reason string `json:"reason"`
 	} `json:"incomplete_details"`
@@ -283,6 +290,10 @@ func (c *Client) respMessage(r *respObject, emit func(Event), streamed string) (
 	}
 	if len(reasoning) > 0 {
 		msg.Opaque, _ = json.Marshal(reasoning)
+	}
+	if r.Usage != nil {
+		msg.Usage = Usage{InputTokens: r.Usage.InputTokens, OutputTokens: r.Usage.OutputTokens,
+			Reported: r.Usage.InputTokens > 0 || r.Usage.OutputTokens > 0 || r.Usage.TotalTokens > 0}
 	}
 	return msg, nil
 }

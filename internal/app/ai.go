@@ -153,21 +153,34 @@ type consentAsk struct {
 	conn int
 	text string
 	open bool
+	// all sends the question to every idle assistant once confirmed (the
+	// first ask-all of a host).
+	all bool
 }
 
 // modelBox is the client the session calls, with the pane's model and
 // thinking level. The UI thread replaces them before each turn; Stream
-// reads them under mu.
+// reads them under mu. routes are the fallback providers tried in order
+// when the first request fails before any reply arrives; usage records
+// each completion's tokens for the daily budget when app is set.
 type modelBox struct {
-	mu     sync.Mutex
-	s      agent.Streamer
-	model  string
-	effort string
+	mu           sync.Mutex
+	s            agent.Streamer
+	model        string
+	effort       string
+	provider     string
+	providerName string
+	routes       []aiRoute
+	app          *App
+	conn         int
+	budget       int
 }
 
 func (b *modelBox) Stream(ctx context.Context, req llm.Request, emit func(llm.Event)) (llm.Message, error) {
 	b.mu.Lock()
-	s, model, effort := b.s, b.model, b.effort
+	s, model, effort, provider, providerName := b.s, b.model, b.effort, b.provider, b.providerName
+	routes := append([]aiRoute(nil), b.routes...)
+	a, cid, budget := b.app, b.conn, b.budget
 	b.mu.Unlock()
 	if s == nil {
 		return llm.Message{}, errAIProvider
@@ -178,13 +191,74 @@ func (b *modelBox) Stream(ctx context.Context, req llm.Request, emit func(llm.Ev
 	if req.Effort == "" {
 		req.Effort = effort
 	}
-	return s.Stream(ctx, req, emit)
+	msg, sent, err := b.try(ctx, a, cid, provider, budget, s, req, emit)
+	if err == nil || sent || len(routes) == 0 || ctx.Err() != nil || !aiRetryable(err) {
+		return msg, err
+	}
+	// Nothing reached the pane yet, so another provider can answer this
+	// request with its own model.
+	for _, r := range routes {
+		if r.s == nil || ctx.Err() != nil {
+			continue
+		}
+		rreq := req
+		rreq.Model = r.model
+		rreq.Effort = r.effort
+		m, _, err2 := b.try(ctx, a, cid, r.provider, budget, r.s, rreq, emit)
+		if err2 == nil {
+			if a != nil {
+				a.noteAIFailover(cid, providerName, r.name)
+			}
+			return m, nil
+		}
+	}
+	return msg, err
 }
 
-// set replaces the client and the pane's choices.
+// try runs one attempt. It reports whether anything was emitted, so a
+// failed attempt that already showed text is not retried elsewhere, and
+// records the tokens of a successful one.
+func (b *modelBox) try(ctx context.Context, a *App, cid int, provider string, budget int, s agent.Streamer, req llm.Request, emit func(llm.Event)) (llm.Message, bool, error) {
+	if a != nil && budget > 0 && a.todayTokens() >= budget {
+		// A turn that runs many tool rounds stops here once today's budget
+		// is used up, not only at its first request.
+		return llm.Message{}, false, errAIBudget
+	}
+	sent := false
+	wrapped := emit
+	if emit != nil {
+		wrapped = func(ev llm.Event) {
+			if ev.Content != "" || ev.Thinking != "" {
+				sent = true
+			}
+			emit(ev)
+		}
+	}
+	msg, err := s.Stream(ctx, req, wrapped)
+	if err == nil && a != nil {
+		a.noteAIUsage(cid, provider, budget, req, msg)
+	}
+	return msg, sent, err
+}
+
+// clear drops the client and its fallbacks.
+func (b *modelBox) clear() {
+	b.mu.Lock()
+	b.s, b.model, b.effort, b.provider, b.providerName, b.routes = nil, "", "", "", "", nil
+	b.mu.Unlock()
+}
+
+// set replaces the client and the pane's choices, without fallbacks.
 func (b *modelBox) set(s agent.Streamer, model, effort string) {
 	b.mu.Lock()
-	b.s, b.model, b.effort = s, model, effort
+	b.s, b.model, b.effort, b.routes = s, model, effort, nil
+	b.mu.Unlock()
+}
+
+// setChain replaces the client, the pane's choices and the fallbacks.
+func (b *modelBox) setChain(a *App, conn int, provider, providerName string, s agent.Streamer, model, effort string, routes []aiRoute, budget int) {
+	b.mu.Lock()
+	b.s, b.model, b.effort, b.provider, b.providerName, b.routes, b.app, b.conn, b.budget = s, model, effort, provider, providerName, routes, a, conn, budget
 	b.mu.Unlock()
 }
 
@@ -192,6 +266,7 @@ var (
 	errAIKey      = errors.New("ai: no api key")
 	errAIProvider = errors.New("ai: no provider")
 	errAIBackend  = errors.New("ai: unsupported backend")
+	errAIBudget   = errors.New("ai: daily token budget reached")
 )
 
 // OpenAI opens an assistant for hostID. link is a terminal pane to attach,
@@ -390,13 +465,9 @@ func (a *App) ensureAI(c *conn) error {
 	}
 	if c.ai.sess != nil {
 		if c.ai.box != nil && a.newModel == nil {
-			cl, err := a.aiClient(c)
-			if err != nil {
-				c.ai.box.set(nil, "", "")
+			if err := a.configureModelBox(c, c.ai.box); err != nil {
 				return err
 			}
-			p := a.paneProvider(c)
-			c.ai.box.set(cl, paneModel(c, p), paneEffort(c, p))
 		}
 		if c.ai.dirty {
 			c.ai.sess.Configure(a.aiGate(c), a.settings.AIRedact, a.settings.AIMaxToolCalls)
@@ -411,13 +482,10 @@ func (a *App) ensureAI(c *conn) error {
 			return errAIProvider
 		}
 	} else {
-		cl, err := a.aiClient(c)
-		if err != nil {
+		box := &modelBox{}
+		if err := a.configureModelBox(c, box); err != nil {
 			return err
 		}
-		box := &modelBox{}
-		p := a.paneProvider(c)
-		box.set(cl, paneModel(c, p), paneEffort(c, p))
 		c.ai.box = box
 		streamer = box
 	}
@@ -653,6 +721,10 @@ func (a *App) RetryAI(id, i int) {
 }
 
 func (a *App) launch(c *conn, run func(context.Context, func(agent.Event)) error) {
+	if c.ai.agent == "builtin" && a.aiBudgetExceeded() {
+		c.ai.items = append(c.ai.items, aiItem{kind: "err", text: aiErrText(errAIBudget)})
+		return
+	}
 	if err := a.ensureAI(c); err != nil {
 		c.ai.items = append(c.ai.items, aiItem{kind: "err", text: aiErrText(err)})
 		return
@@ -673,6 +745,7 @@ func (a *App) launch(c *conn, run func(context.Context, func(agent.Event)) error
 	if l, ok := tools.(*localTools); ok {
 		l.snap()
 	}
+	a.beginAISnapshot(c)
 	go func() {
 		defer cancel()
 		// end before onAIDone: the next SendAI waits on running, and must
@@ -693,6 +766,7 @@ func (a *App) launch(c *conn, run func(context.Context, func(agent.Event)) error
 				})
 			})
 		}()
+		a.commitAISnapshot(id)
 		a.post(func() {
 			if a.conns[id] == c && c.ai == state && state.turn == turn && state.running {
 				a.onAIDone(id, err)
@@ -766,7 +840,7 @@ func (a *App) onAIDone(id int, err error) {
 	}
 	s.paused = err == agent.ErrPaused || s.sess != nil && s.sess.Paused()
 	if err != nil && err != agent.ErrPaused && !(errors.Is(err, context.Canceled) && onlyAICancellation(err)) {
-		retry := s.agent == "builtin" && s.sess != nil && s.sess.CanRetry()
+		retry := s.agent == "builtin" && s.sess != nil && s.sess.CanRetry() && !errors.Is(err, errAIBudget)
 		s.items = append(s.items, aiItem{kind: "err", text: a.scrubAI(c, err), retry: retry})
 	}
 	if a.saveChat(c) == nil && steer.matches(c) {
@@ -795,6 +869,8 @@ func aiErrText(err error) string {
 		return "backend"
 	case errors.Is(err, errAIProvider):
 		return "provider"
+	case errors.Is(err, errAIBudget):
+		return "budget"
 	case errors.Is(err, context.DeadlineExceeded):
 		return "timeout"
 	case errors.As(err, &api):
@@ -1200,7 +1276,7 @@ func (a *App) invalidateAI(c *conn) {
 	c.ai.dirty = true
 	if c.ai.box != nil {
 		c.ai.box.mu.Lock()
-		c.ai.box.s = nil
+		c.ai.box.s, c.ai.box.routes = nil, nil
 		c.ai.box.mu.Unlock()
 	}
 }

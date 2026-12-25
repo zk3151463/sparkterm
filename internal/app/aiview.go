@@ -58,6 +58,14 @@ func (a *App) aiPane(c *ui.Context, t *layout.Tab, n *layout.Node, cn *conn, tok
 			{Key: "splitright", Button: IconButton{Icon: icons.SplitRight, Label: m.SplitRight(), Size: Tiny}, Do: split(layout.Right)},
 			{Key: "splitdown", Button: IconButton{Icon: icons.SplitDown, Label: m.SplitDown(), Size: Tiny}, Do: split(layout.Bottom)},
 		}
+		if aiTargetOf(cn) == agent.TargetLocal {
+			acts = append(acts, barAction{Key: "rollback", Button: IconButton{Icon: icons.Reset, Label: m.AiRollback(), Size: Tiny, Disabled: cn.ai.running || !a.canRollbackAI(cn.id)},
+				Do: func() { a.RollbackLastAI(cn.id) }})
+		}
+		if a.canFanoutAI() {
+			acts = append(acts, barAction{Key: "askall", Button: IconButton{Icon: icons.Broadcast, Label: m.AiAskAll(), Size: Tiny, Disabled: cn.ai.running || !canAskAll(cn)},
+				Do: func() { a.SendAIAll(cn.id) }})
+		}
 		row := a.paneHead(c, cn, m, func() {
 			softTile(c, kindIcon(layout.AI, t.Focus == n.ID), hostTint(tok, a.liveHost(cn.host)), paneHeadIcon)
 			tt := ui.Text(c, title).FontWeight(600).FontSize(theme.Footnote).SingleLine().Shrink(1).MinWidth(0)
@@ -846,6 +854,8 @@ func (a *App) aiCard(c *ui.Context, cn *conn, i int, tok theme.Tokens, m locales
 		})
 	case "interrupted":
 		ui.Text(key, m.AiInterrupted()).FontSize(theme.Footnote).TextColor(tok.TextMuted)
+	case "sys":
+		ui.Text(key, it.text).FontSize(theme.Footnote).TextColor(tok.TextMuted)
 	case "err":
 		var retry func()
 		if it.retry && i == len(cn.ai.items)-1 {
@@ -1045,6 +1055,8 @@ func aiErrLine(m locales.Messages, s string) string {
 		return m.AiStopUnconfirmed()
 	case "provider":
 		return m.AiNoModel()
+	case "budget":
+		return m.AiBudgetBlocked()
 	case "timeout":
 		return m.AiFailureTimeout()
 	case "network":
@@ -1105,10 +1117,14 @@ func (a *App) consentSheet(c *ui.Context, m locales.Messages, tok theme.Tokens) 
 						c.AddToast(ui.Toast{Title: m.AiSettingsSaveFailed(), Type: "error"})
 						return
 					}
-					id, text := ask.conn, ask.text
+					id, text, all := ask.conn, ask.text, ask.all
 					ask.open = false
 					a.consent = nil
-					a.SendAI(id, text)
+					if all {
+						a.SendAIAll(id)
+					} else {
+						a.SendAI(id, text)
+					}
 				}
 			})
 		})
