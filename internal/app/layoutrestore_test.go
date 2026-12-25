@@ -105,6 +105,7 @@ func TestLayoutWorkspaceRoundTrip(t *testing.T) {
 }
 
 func TestLayoutLockedStartupReconnectsOnceWithoutReplay(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	srv, sh := startScript(t, "PRIVATE_OLD_OUTPUT\r\n")
 	dir, backend := t.TempDir(), keychain.NewMemory()
 	rememberLayoutIn(t, dir)

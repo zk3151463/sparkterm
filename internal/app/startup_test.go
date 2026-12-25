@@ -192,6 +192,7 @@ func TestHostStartupBackup(t *testing.T) {
 // TestHostStartupNeedsUnlock: a host with startup commands asks for the
 // store to be unlocked before it connects, as its login secrets would.
 func TestHostStartupNeedsUnlock(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	dir := t.TempDir()
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	kc, err := keychain.Open(keychain.OpenOptions{Path: filepath.Join(dir, "secrets.enc"), LockPath: filepath.Join(dir, "secrets.lock"), Scope: "sparkterm", System: b.Memory})

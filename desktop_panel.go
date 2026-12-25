@@ -109,8 +109,8 @@ func (d *desktop) trayAction(action app.TrayAction) {
 		mygo.App.Quit()
 		return
 	}
-	// Locking needs no window, nor does a new one.
-	if action == app.TrayLock || action == app.TrayNewWindow {
+	// A new window needs no window to open from.
+	if action == app.TrayNewWindow {
 		d.app.RunTrayAction(action)
 		return
 	}

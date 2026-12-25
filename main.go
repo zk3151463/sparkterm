@@ -37,6 +37,16 @@ func themeSource(m theme.Mode) mygo.ThemeSource {
 	return mygo.ThemeSystem
 }
 
+// appIdentifier is the stable credential service and canonical data scope.
+// Development and bare `go run` builds use the same identifier so they open
+// the packaged app's data with the same master key instead of presenting an
+// unlock error.
+const appIdentifier = "com.manke.sparkterm"
+
+// legacyScopes are the older AAD scopes written when the scope followed the
+// build's display name (installed app, mygo dev, go run).
+var legacyScopes = []string{"SparkTerm", "SparkTerm Dev", "sparkterm"}
+
 // platform is the app's hooks into MyGo.
 func platform() app.Platform {
 	return app.Platform{
@@ -45,7 +55,7 @@ func platform() app.Platform {
 		Version:        mygo.App.Version(),
 		Storage:        storage,
 		CacheDir:       cacheDir,
-		Secrets:        keychain.System{},
+		Secrets:        keychain.System{Primary: appIdentifier, Services: []string{appIdentifier + ".dev"}},
 		// MyGo's native updater plugin (mygo.Use in main) checks the
 		// releases of the repository in mygo.json (updates.github) and
 		// verifies their signatures with updates.publicKey.
@@ -80,21 +90,10 @@ func platform() app.Platform {
 		OpenWindow:   openWindow,
 		WatchNetwork: netwatch.Watch,
 		Awake:        awake.System(),
-		WatchSleep:   watchSleep,
 		// SSH, RDP and SFTP are available, and a fresh install starts with
 		// no pane open: the user chooses what to open.
 		LocalOnly:               false,
 		OpenLocalOnStartDefault: false,
-	}
-}
-
-// watchSleep calls fn as the screen locks or the computer goes to sleep.
-func watchSleep(fn func()) (stop func()) {
-	offLock := mygo.Power.OnLockScreen(fn)
-	offSleep := mygo.Power.OnSuspend(fn)
-	return func() {
-		offLock()
-		offSleep()
 	}
 }
 
@@ -177,7 +176,7 @@ func storagePaths() (app.StoragePaths, error) {
 	if dir == "" {
 		dir = canonical
 	}
-	return app.StoragePaths{DataDir: dir, LockPath: filepath.Join(canonical, "secrets.lock"), Scope: mygo.App.Name()}, nil
+	return app.StoragePaths{DataDir: dir, LockPath: filepath.Join(canonical, "secrets.lock"), Scope: appIdentifier, FallbackScopes: legacyScopes}, nil
 }
 
 // windowVibrancy is the material behind the window: the sidebar material
@@ -210,8 +209,13 @@ func appMenu() *mygo.Menu {
 	})
 }
 
+// allowMultipleInstances keeps production builds single-instance: a second
+// launch hands its command line to the running copy. Development builds may
+// run side by side, so two copies can be tested against one credential store.
+func allowMultipleInstances() bool { return mygo.IsDev() }
+
 func main() {
-	if !mygo.App.RequestSingleInstanceLock() {
+	if !allowMultipleInstances() && !mygo.App.RequestSingleInstanceLock() {
 		return
 	}
 	wd, _ := os.Getwd()

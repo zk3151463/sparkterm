@@ -303,6 +303,7 @@ func TestForwardAsksPasswordAndListsConns(t *testing.T) {
 }
 
 func TestForwardAutoStart(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	srv := fwdServer(t)
 	dir := t.TempDir()
 	kc := keychain.NewMemory()

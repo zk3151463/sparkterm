@@ -1,7 +1,6 @@
 package app
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,56 +8,39 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/zk3151463/sparkterm/internal/assets"
 	"github.com/zk3151463/sparkterm/internal/keychain"
 	"github.com/zk3151463/sparkterm/locales"
 )
 
-func TestUnlockReloadsMetadataAfterAnotherInstance(t *testing.T) {
+func TestTwoInstancesShareMetadataAndSecrets(t *testing.T) {
 	dir := t.TempDir()
 	system := &authorizationBackend{Memory: keychain.NewMemory()}
 	first, _ := appIn(t, dir, system)
-	calls := system.calls.Load()
 	second, err := New(Platform{DataDir: dir, Secrets: system, HomeDir: dir, CacheDir: filepath.Join(dir, "cache")})
-	if !errors.Is(err, keychain.ErrBusy) {
-		t.Fatalf("second open: %v", err)
+	if err != nil {
+		t.Fatalf("second instance could not open: %v", err)
 	}
 	defer second.Close()
-	if second.Store() != nil {
-		t.Fatal("metadata opened before acquiring lifetime lock")
+	if second.Store() == nil {
+		t.Fatal("second instance has no metadata")
 	}
 	second.Start()
 	tt := ui.NewTester(second.View, 1200, 760)
-	waitFor(t, tt, "second instance blocked", func() bool { return second.unlock.modal })
-	if !errors.Is(second.unlock.err, keychain.ErrBusy) {
+	second.withSecrets(nil)
+	waitFor(t, tt, "second instance unlocked", second.unlocked)
+	if second.unlock.err != nil {
 		t.Fatalf("second launch: %v", second.unlock.err)
 	}
-	saved, err := first.Store().Add(assets.Host{Name: "added by first", Address: "host.example", User: "demo"})
-	if err != nil {
+	if err := first.kc.Set("shared", []byte("from-first")); err != nil {
 		t.Fatal(err)
 	}
-	first.Close()
-	second.retryUnlock()
-	waitFor(t, tt, "second metadata ready", second.ready)
-	if system.calls.Load() != calls || second.unlocked() {
-		t.Fatal("storage retry requested authorization")
-	}
-	if _, ok := second.Store().Get(saved.ID); !ok {
-		t.Fatal("successful retry reused stale metadata")
-	}
-	if _, err := second.Store().Add(assets.Host{Name: "added by second", Address: "another.example", User: "demo"}); err != nil {
-		t.Fatal(err)
-	}
-	st, err := assets.Open(filepath.Join(dir, "hosts.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if st.Len() != 2 {
-		t.Fatalf("metadata overwritten: %d hosts", st.Len())
+	if got, err := second.kc.Get("shared"); err != nil || string(got) != "from-first" {
+		t.Fatalf("second copy could not read shared secret: %q, %v", got, err)
 	}
 }
 
 func TestUnlockFileErrorsAreSafeAndSpecific(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	for _, locale := range []string{"en", "zh-Hans"} {
 		m := locales.In(locale)
 		for _, tc := range []struct {
@@ -79,6 +61,7 @@ func TestUnlockFileErrorsAreSafeAndSpecific(t *testing.T) {
 }
 
 func TestUnlockKeepsWindowControls(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)

@@ -23,7 +23,6 @@ const (
 	TrayLocalTerminal TrayAction = "local-terminal"
 	TrayNewHost       TrayAction = "new-host"
 	TrayNewWindow     TrayAction = "new-window"
-	TrayLock          TrayAction = "lock"
 	TrayQuit          TrayAction = "quit"
 )
 
@@ -61,14 +60,9 @@ func (p *TrayPanel) View(c *ui.Context) {
 	// Store edits can happen in another window; schedule only while this view lives.
 	c.After(500 * time.Millisecond)
 	m := locales.In(c.Locale())
-	c.Root().ObserveInput(a.noteInput)
-	locked := a.lockGate(c)
 	ui.Column(c).Fill().MinWidth(0).MinHeight(0).Background(fill).TextColor(tok.Text).Children(func() {
 		p.header(c, m, tok)
-		if locked {
-			ui.Text(c, m.AppLockedTitle()).FontSize(theme.Body).TextColor(tok.TextMuted).Padding(theme.Space(3), theme.Space(4))
-			ui.Spacer(c)
-		} else if a.ready() {
+		if a.ready() {
 			if a.localOnly {
 				ui.Box(c.Key("shellviewport")).FillWidth().Grow(1).Shrink(1).MinWidth(0).MinHeight(0).Clip().Children(func() { p.localShells(c, m, tok) })
 			} else {
@@ -81,10 +75,6 @@ func (p *TrayPanel) View(c *ui.Context) {
 		}
 		ui.Box(c).FillWidth().Height(1).Shrink(0).Background(tok.Line)
 		ui.Column(c).FillWidth().Shrink(0).Padding(theme.Space(2)).Gap(theme.Space(1)).Children(func() {
-			if locked {
-				p.actionRow(c, "open", icons.Lock, m.AppLockShowMain(), TrayOpenMain, tok)
-				return
-			}
 			p.actionRow(c, "open", icons.OpenInTab, m.TrayOpenPanel(), TrayOpenMain, tok)
 			p.actionRow(c, "settings", icons.Settings, m.Settings(), TraySettings, tok)
 		})
@@ -281,12 +271,9 @@ func (p *TrayPanel) connect(hostID string) {
 	})
 }
 
-// trayDisabled reports whether action cannot run now: only the main
-// window opens while the app is locked.
+// trayDisabled reports whether action cannot run before the data folder
+// is ready.
 func trayDisabled(a *App, action TrayAction) bool {
-	if a.appLocked() {
-		return action != TrayOpenMain
-	}
 	return !a.ready() && (action == TrayQuickConnect || action == TrayLocalTerminal || action == TrayNewHost)
 }
 
@@ -294,9 +281,6 @@ func trayDisabled(a *App, action TrayAction) bool {
 func (a *App) ConnectFromTray(hostID string) error {
 	if !a.ready() {
 		return keychain.ErrLocked
-	}
-	if a.checkIdle(); a.appLocked() {
-		return nil
 	}
 	if _, ok := a.store.Get(hostID); !ok {
 		return assets.ErrNotFound
@@ -310,19 +294,9 @@ func (a *App) ConnectFromTray(hostID string) error {
 func (a *App) RunTrayAction(action TrayAction) {
 	a.focusWin = a.main
 	a.settle()
-	// The main window shows the lock screen; nothing runs behind it.
-	if a.checkIdle(); a.appLocked() {
-		a.invalidate()
-		return
-	}
 	// The local terminal build has no hosts: these actions have no entry
 	// point left, so a stray dispatch must not reach them either.
 	if a.localOnly && (action == TrayQuickConnect || action == TrayNewHost) {
-		return
-	}
-	if action == TrayLock {
-		a.runAction(actLock)
-		a.invalidate()
 		return
 	}
 	if !a.ready() && (action == TrayQuickConnect || action == TrayLocalTerminal || action == TrayNewHost || action == TrayNewWindow) {

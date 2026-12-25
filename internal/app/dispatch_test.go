@@ -67,6 +67,7 @@ func TestPostCloseDropsPendingAndLateCallbacks(t *testing.T) {
 }
 
 func TestSilentUnlockDispatchesWithoutFrames(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	for _, closeBeforeAccept := range []bool{false, true} {
 		t.Run(map[bool]string{false: "hidden", true: "closed"}[closeBeforeAccept], func(t *testing.T) {
 			dir := t.TempDir()

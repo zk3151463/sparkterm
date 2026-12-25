@@ -105,7 +105,7 @@ func (a *App) SetLaunchDir(dir string) {
 }
 
 func (a *App) openLaunchDirs() {
-	if !a.launchReady || a.appLocked() {
+	if !a.launchReady {
 		return
 	}
 	dirs := a.launchDirs

@@ -137,6 +137,7 @@ func TestMCPPortNormalize(t *testing.T) {
 }
 
 func TestMCPEnableWaitsForExplicitUnlock(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)

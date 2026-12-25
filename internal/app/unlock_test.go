@@ -19,11 +19,36 @@ import (
 
 type authorizationBackend struct {
 	*keychain.Memory
-	fail    atomic.Bool
-	calls   atomic.Int32
-	entered chan struct{}
-	release chan struct{}
-	once    sync.Once
+	fail     atomic.Bool
+	calls    atomic.Int32
+	entered  chan struct{}
+	release  chan struct{}
+	released atomic.Bool
+	once     sync.Once
+}
+
+func (b *authorizationBackend) TestUnlocked() bool {
+	if b.fail.Load() {
+		return false
+	}
+	if b.entered != nil {
+		return b.released.Load()
+	}
+	return true
+}
+
+func (b *authorizationBackend) TestAuthorize() error {
+	b.calls.Add(1)
+	if b.entered != nil {
+		b.once.Do(func() { close(b.entered) })
+		<-b.release
+		b.released.Store(true)
+	}
+	if b.fail.Load() {
+		return &keychain.SystemError{Code: -25293, Err: errors.New("private raw system diagnostic")}
+	}
+	b.released.Store(true)
+	return nil
 }
 
 func (b *authorizationBackend) Get(k string) ([]byte, error) {
@@ -53,6 +78,7 @@ func lockedTestApp(t *testing.T, b keychain.Backend) (*App, *ui.Tester) {
 }
 
 func TestUnlockFailureCancelRetryAndShortcuts(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)
@@ -93,12 +119,13 @@ func TestUnlockFailureCancelRetryAndShortcuts(t *testing.T) {
 	if a.unlock.modal {
 		t.Fatal("modal stayed after unlocking")
 	}
-	if keys := b.Memory.Keys(); len(keys) != 1 || keys[0] != keychain.MasterKey {
+	if keys := b.Memory.Keys(); len(keys) != 0 {
 		t.Fatalf("system entries: %q", keys)
 	}
 }
 
 func TestUnlockModalDismissal(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)
@@ -120,6 +147,7 @@ func TestUnlockModalDismissal(t *testing.T) {
 }
 
 func TestUnlockBusyAndCloseLateResult(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory(), entered: make(chan struct{}), release: make(chan struct{})}
 	a, tt := lockedTestApp(t, b)
 	a.withSecrets(nil)
@@ -164,6 +192,7 @@ func TestUnlockBusyAndCloseLateResult(t *testing.T) {
 }
 
 func TestUnlockBlocksAutomaticServicesAndStartsOnce(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	dir := t.TempDir()
 	s := settings.Default()
 	s.MCPEnabled = true
@@ -222,6 +251,7 @@ func TestUnlockBlocksAutomaticServicesAndStartsOnce(t *testing.T) {
 }
 
 func TestUnlockStorageResolutionRecovers(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	dir := t.TempDir()
 	var fail atomic.Bool
 	fail.Store(true)
@@ -255,6 +285,7 @@ func TestUnlockStorageResolutionRecovers(t *testing.T) {
 }
 
 func TestUnlockErrorWhitelist(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	m := locales.In("en")
 	for _, code := range []int{-128, -25293, -25308, -25291, -99999} {
 		err := &keychain.OpError{Op: "master-read", Err: &keychain.SystemError{Code: code, Err: errors.New("secret /private/path raw diagnostic")}}
@@ -266,6 +297,7 @@ func TestUnlockErrorWhitelist(t *testing.T) {
 }
 
 func TestStartupDoesNotAuthorizeSecrets(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, tt := lockedTestApp(t, b)
 	tt.Frame()
@@ -291,6 +323,7 @@ func TestStartupDoesNotAuthorizeSecrets(t *testing.T) {
 }
 
 func TestUnlockContinuationRetryAndCancel(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)
@@ -306,6 +339,7 @@ func TestUnlockContinuationRetryAndCancel(t *testing.T) {
 }
 
 func TestExistingSecretsStartupAndConnectionUnlock(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	dir := t.TempDir()
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	kc, err := keychain.Open(keychain.OpenOptions{Path: filepath.Join(dir, "secrets.enc"), LockPath: filepath.Join(dir, "secrets.lock"), Scope: "sparkterm", System: b.Memory})
@@ -372,6 +406,7 @@ func TestExistingSecretsStartupAndConnectionUnlock(t *testing.T) {
 }
 
 func TestCloseAfterUnlockBeforeUIAcceptsResult(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, _ := lockedTestApp(t, b)
 	ran := false
@@ -404,6 +439,7 @@ func TestCloseAfterUnlockBeforeUIAcceptsResult(t *testing.T) {
 }
 
 func TestLockedChatCloseAndReplacementPreserveContent(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, _ := lockedTestApp(t, b)
 	h := savedHost(t, a, "first", "first.example")
@@ -480,6 +516,7 @@ func storedSilentApp(t *testing.T, allowed bool) (*App, *ui.Tester, *silentBacke
 }
 
 func TestStartupUnlocksSilentlyWhenAlwaysAllowed(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	a, tt, b := storedSilentApp(t, true)
 	waitFor(t, tt, "silent unlock", func() bool {
 		if a.unlock.modal {
@@ -497,6 +534,7 @@ func TestStartupUnlocksSilentlyWhenAlwaysAllowed(t *testing.T) {
 }
 
 func TestStartupStaysLockedQuietlyWithoutPermission(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	a, tt, b := storedSilentApp(t, false)
 	waitFor(t, tt, "silent attempt", func() bool { return b.silent.Load() == 1 && !a.unlock.probing })
 	tt.Frame()

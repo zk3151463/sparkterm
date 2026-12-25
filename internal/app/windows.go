@@ -253,7 +253,7 @@ func (a *App) windowSessions(w *winState) int {
 // windowClosing says whether window w may close, as the user closes it:
 // with sessions it stays and asks what to do with them.
 func (a *App) windowClosing(w *winState) bool {
-	if a.quitting.Load() || a.lock.resetting || !w.held.Load() {
+	if a.quitting.Load() || !w.held.Load() {
 		return true
 	}
 	a.post(func() {

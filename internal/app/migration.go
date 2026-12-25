@@ -534,7 +534,7 @@ func (a *App) startMigrationSave(m locales.Messages) {
 func (a *App) migrationCanCommit(f *migrationForm) bool {
 	current := make(chan bool, 1)
 	a.post(func() {
-		current <- a.migration == f && !a.lock.resetting && !a.quitting.Load()
+		current <- a.migration == f && !a.quitting.Load()
 	})
 	select {
 	case valid := <-current:

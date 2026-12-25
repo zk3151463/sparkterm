@@ -29,6 +29,7 @@ func (b *linuxAuthorizationBackend) Get(k string) ([]byte, error) {
 // TestLinuxUnlockModalReasons: each Linux keyring failure says why it
 // failed without the raw diagnostic, and Cancel dismisses it.
 func TestLinuxUnlockModalReasons(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	m := locales.In("en")
 	a := &App{winState: testWin()}
 	tt := ui.NewTester(func(c *ui.Context) { a.unlockModal(c, locales.In(c.Locale()), currentTokens(c)) }, 700, 500)
@@ -52,6 +53,7 @@ func TestLinuxUnlockModalReasons(t *testing.T) {
 }
 
 func TestLinuxUnlockCancelRetryPreservesDraft(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &linuxAuthorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)

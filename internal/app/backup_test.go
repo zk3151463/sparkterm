@@ -2,7 +2,9 @@ package app
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -493,8 +495,9 @@ func installBackupStore(t *testing.T, a *App) (keychain.OpenOptions, *keychain.M
 }
 
 func TestBackupIndependentDeviceMasters(t *testing.T) {
+	const sealKey = "internal/seal-key"
 	src, stt, dir := backupApp(t)
-	_, srcSystem := installBackupStore(t, src)
+	installBackupStore(t, src)
 	pw, _, _ := fillStore(t, src)
 	if err := src.kc.Set(keychain.MCPToken, []byte("source-device-token")); err != nil {
 		t.Fatal(err)
@@ -514,29 +517,16 @@ func TestBackupIndependentDeviceMasters(t *testing.T) {
 	}
 	// The archive is compressed: look for the token in what it holds.
 	held, _ := json.Marshal(payload)
-	if _, ok := payload.Secrets[keychain.MasterKey]; ok {
-		t.Fatal("backup contains device master")
+	if _, ok := payload.Secrets[sealKey]; ok {
+		t.Fatal("backup contains device-local seal key")
 	}
 	if _, ok := payload.Secrets[keychain.MCPToken]; ok || bytes.Contains(held, []byte("source-device-token")) {
 		t.Fatal("backup contains device MCP token")
 	}
 	dst, _, _ := backupApp(t)
-	opts, dstSystem := installBackupStore(t, dst)
-	srcMaster, err := srcSystem.Get(keychain.MasterKey)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer clear(srcMaster)
-	dstMaster, err := dstSystem.Get(keychain.MasterKey)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer clear(dstMaster)
-	if bytes.Equal(srcMaster, dstMaster) || len(srcSystem.Keys()) != 1 || len(dstSystem.Keys()) != 1 {
-		t.Fatal("devices do not have independent master-only system keychains")
-	}
-	// Even injected vault entries cannot replace device-local secrets.
-	payload.Secrets[keychain.MasterKey] = srcMaster
+	opts, _ := installBackupStore(t, dst)
+	// Even injected entries cannot replace device-local secrets.
+	payload.Secrets[sealKey] = []byte("foreign-seal-key")
 	payload.Secrets[keychain.MCPToken] = []byte("foreign-token")
 	if err := dst.kc.Set(keychain.MCPToken, []byte("destination-device-token")); err != nil {
 		t.Fatal(err)
@@ -549,19 +539,19 @@ func TestBackupIndependentDeviceMasters(t *testing.T) {
 	}
 	dst.kc, err = keychain.Open(opts)
 	if err != nil {
-		t.Fatal("destination cannot reopen restored ciphertext:", err)
+		t.Fatal("destination cannot reopen restored store:", err)
 	}
 	if value, err := dst.kc.Get(keychain.Cred(pw.ID, keychain.Password)); err != nil || string(value) != "hunter2" {
-		t.Fatal("restored credential did not survive encrypted-store reopen")
+		t.Fatal("restored credential did not survive reopen")
 	}
 	if value, err := dst.kc.Get(keychain.MCPToken); err != nil || string(value) != "destination-device-token" {
 		t.Fatal("restore replaced the device MCP token")
 	}
-	if ok, err := dst.kc.Exists(keychain.MasterKey); ok || err != nil {
-		t.Fatal("restore imported the source master into the secret store")
+	if value, err := dst.kc.Get(sealKey); err != nil && !errors.Is(err, keychain.ErrNotFound) || string(value) == "foreign-seal-key" {
+		t.Fatal("restore imported the source seal key")
 	}
 	ciphertext, err := os.ReadFile(opts.Path)
-	if err != nil || bytes.Contains(ciphertext, []byte("hunter2")) {
+	if err != nil || bytes.Contains(ciphertext, []byte("hunter2")) || bytes.Contains(ciphertext, []byte(base64.StdEncoding.EncodeToString([]byte("hunter2")))) {
 		t.Fatal("restored credential is not encrypted on disk")
 	}
 }

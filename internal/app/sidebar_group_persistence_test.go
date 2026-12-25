@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -16,9 +17,15 @@ import (
 	"github.com/zk3151463/sparkterm/locales"
 )
 
+var sidebarTestSecrets sync.Map
+
 func startSidebarTestApp(t *testing.T, dir string) *App {
 	t.Helper()
-	a, err := New(Platform{DataDir: dir, HomeDir: dir, CacheDir: filepath.Join(dir, "cache"), Secrets: keychain.NewMemory()})
+	backend, loaded := sidebarTestSecrets.Load(dir)
+	if !loaded {
+		backend, _ = sidebarTestSecrets.LoadOrStore(dir, keychain.NewMemory())
+	}
+	a, err := New(Platform{DataDir: dir, HomeDir: dir, CacheDir: filepath.Join(dir, "cache"), Secrets: backend.(keychain.Backend)})
 	if err != nil {
 		t.Fatal(err)
 	}

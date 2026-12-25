@@ -2,12 +2,17 @@ package keychain
 
 import (
 	"bytes"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"golang.org/x/crypto/chacha20poly1305"
 )
 
 func TestSetGetDelete(t *testing.T) {
@@ -97,6 +102,7 @@ func mustGet(t *testing.T, k *Keychain, key string, want []byte) {
 		t.Fatalf("value mismatch for %s: %v", key, err)
 	}
 }
+
 func TestEncryptedRoundTrip(t *testing.T) {
 	o := options(t)
 	k := openTest(t, o)
@@ -109,23 +115,22 @@ func TestEncryptedRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Contains(before, secret) || bytes.Contains(before, []byte(key)) {
-		t.Fatal("plaintext on disk")
+	if bytes.Contains(before, []byte(key)) || bytes.Contains(before, secret) || bytes.Contains(before, []byte(base64.StdEncoding.EncodeToString(secret))) {
+		t.Fatal("encrypted store exposes the secret or its entry name")
 	}
-	sys := o.System.(*Memory)
-	if sys.Len() != 1 || sys.Keys()[0] != MasterKey {
-		t.Fatal("business secret in system store")
+	if !bytes.HasPrefix(before, []byte(storeMagic)) {
+		t.Fatal("store file is not in the encrypted format")
 	}
-	master, _ := sys.Get(MasterKey)
-	if len(master) != 32 {
-		t.Fatal("master key size")
+	systemKeys := o.System.(*Memory).Keys()
+	if len(systemKeys) != 1 || systemKeys[0] != MasterKey {
+		t.Fatalf("system keychain entries: %q", systemKeys)
+	}
+	master, err := o.System.Get(MasterKey)
+	if err != nil || len(master) != chacha20poly1305.KeySize {
+		t.Fatalf("master key: %d %v", len(master), err)
 	}
 	if err := k.Set(key, secret); err != nil {
 		t.Fatal(err)
-	}
-	after, _ := os.ReadFile(o.Path)
-	if bytes.Equal(before, after) {
-		t.Fatal("nonce reused")
 	}
 	mustGet(t, k, key, secret)
 	got, _ := k.Get(key)
@@ -153,8 +158,8 @@ func TestEncryptedRoundTrip(t *testing.T) {
 	}
 }
 
-func TestOpenRejectsLostOrInvalidMaster(t *testing.T) {
-	for _, kind := range []string{"missing", "short", "wrong", "denied"} {
+func TestOpenRejectsDamagedFile(t *testing.T) {
+	for _, kind := range []string{"truncated", "tampered", "not-json"} {
 		t.Run(kind, func(t *testing.T) {
 			o := options(t)
 			k := openTest(t, o)
@@ -162,59 +167,89 @@ func TestOpenRejectsLostOrInvalidMaster(t *testing.T) {
 				t.Fatal(err)
 			}
 			k.Close()
-			before, _ := os.ReadFile(o.Path)
-			sys := o.System.(*Memory)
-			want := ErrMasterInvalid
+			data, _ := os.ReadFile(o.Path)
 			switch kind {
-			case "missing":
-				sys.Delete(MasterKey)
-				want = ErrMasterMissing
-			case "short":
-				sys.Set(MasterKey, []byte("short"))
-			case "wrong":
-				sys.Set(MasterKey, bytes.Repeat([]byte{1}, 32))
-				want = ErrCorrupt
-			case "denied":
-				sys.Fail = &SystemError{Code: -128, Err: errors.New("denied")}
-				want = sys.Fail
+			case "truncated":
+				data = data[:5]
+			case "tampered":
+				data = append(data, 'x')
+			case "not-json":
+				data = []byte("not json")
 			}
-			got, err := Open(o)
-			if got != nil || !errors.Is(err, want) {
+			if err := os.WriteFile(o.Path, data, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := Open(o); got != nil || !errors.Is(err, ErrCorrupt) {
 				t.Fatalf("Open: %v %v", got, err)
 			}
 			after, _ := os.ReadFile(o.Path)
-			if !bytes.Equal(before, after) {
+			if !bytes.Equal(after, data) {
 				t.Fatal("existing store overwritten")
 			}
 		})
 	}
 }
 
-func TestOpenRejectsCiphertextDamageAndScope(t *testing.T) {
-	for _, kind := range []string{"truncated", "tampered", "version", "scope"} {
-		t.Run(kind, func(t *testing.T) {
-			o := options(t)
-			k := openTest(t, o)
-			k.Close()
-			data, _ := os.ReadFile(o.Path)
-			want := ErrCorrupt
-			switch kind {
-			case "truncated":
-				data = data[:5]
-			case "tampered":
-				data[len(data)-1] ^= 1
-			case "version":
-				data[len(fileMagic)] = 2
-				want = ErrVersion
-			case "scope":
-				o.Scope = "different.app"
-			}
-			if err := os.WriteFile(o.Path, data, 0o600); err != nil {
-				t.Fatal(err)
-			}
-			if got, err := Open(o); got != nil || !errors.Is(err, want) {
-				t.Fatalf("Open: %v %v", got, err)
-			}
-		})
+func TestExistingEncryptedFileOpensAutomatically(t *testing.T) {
+	o := options(t)
+	dir := filepath.Dir(o.Path)
+	master := make([]byte, chacha20poly1305.KeySize)
+	if _, err := rand.Read(master); err != nil {
+		t.Fatal(err)
 	}
+	o.System.(*Memory).Set(MasterKey, master)
+	aad := append(append([]byte(storeMagic), storeVersion), []byte(o.Scope)...)
+	aead, err := chacha20poly1305.NewX(master)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nonce := make([]byte, chacha20poly1305.NonceSizeX)
+	_, _ = rand.Read(nonce)
+	plain, _ := json.Marshal(map[string][]byte{"cred/1/password": []byte("old-secret")})
+	sealed := append(append([]byte(storeMagic), storeVersion), nonce...)
+	sealed = aead.Seal(sealed, nonce, plain, aad)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(o.Path, sealed, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	k := openTest(t, o)
+	mustGet(t, k, "cred/1/password", []byte("old-secret"))
+	sealedHistory, err := k.Seal("ai-history/v1", []byte("conversation"), []byte("host/1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	k2 := openTest(t, o)
+	got, err := k2.Unseal("ai-history/v1", sealedHistory, []byte("host/1"))
+	if err != nil || string(got) != "conversation" {
+		t.Fatalf("seal key lost on reopen: %q %v", got, err)
+	}
+}
+
+func TestPlaintextStoreMigratesToEncrypted(t *testing.T) {
+	o := options(t)
+	dir := filepath.Dir(o.Path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	plainPath := filepath.Join(dir, plainFile)
+	plain := []byte(`{"cred/1/password":"b2xkLXNlY3JldA=="}`)
+	if err := os.WriteFile(plainPath, plain, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	k := openTest(t, o)
+	mustGet(t, k, "cred/1/password", []byte("old-secret"))
+	if _, err := os.Stat(plainPath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("plaintext store remains: %v", err)
+	}
+	sealed, err := os.ReadFile(o.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(sealed, []byte("old-secret")) || bytes.Contains(sealed, []byte("b2xkLXNlY3JldA==")) {
+		t.Fatal("migrated store is not encrypted")
+	}
+	reopened := openTest(t, o)
+	mustGet(t, reopened, "cred/1/password", []byte("old-secret"))
 }

@@ -24,6 +24,7 @@ func aiRequestCount(r *recModel) int {
 }
 
 func TestAIDeferredSendCancelPreservesDraftAndResumesOnce(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)
@@ -69,6 +70,7 @@ func TestAIDeferredSendCancelPreservesDraftAndResumesOnce(t *testing.T) {
 }
 
 func TestAIDeferredSendDoesNotDispatchChangedOrReplacedPane(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	for _, change := range []string{"draft", "attachments", "pane", "conversation"} {
 		t.Run(change, func(t *testing.T) {
 			b := &authorizationBackend{Memory: keychain.NewMemory(), entered: make(chan struct{}), release: make(chan struct{})}
@@ -106,6 +108,7 @@ func TestAIDeferredSendDoesNotDispatchChangedOrReplacedPane(t *testing.T) {
 }
 
 func TestAIHistoryOpeningDefersAuthorizationUntilClick(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, tt := lockedTestApp(t, b)
 	h := savedHost(t, a, "AI host", "host.example")
@@ -171,6 +174,7 @@ func TestAIHistorySaveFailureKeepsCurrentConversation(t *testing.T) {
 }
 
 func TestAIProviderClientPreservesLockedFailure(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, tt := lockedTestApp(t, b)
 	p := &settings.AIProvider{ID: "test", BaseURL: "https://example.com", Model: "test"}
@@ -232,6 +236,7 @@ func TestAIHistoryReadOrDeleteFailurePreservesConversation(t *testing.T) {
 }
 
 func TestAITemporaryACPChecksSavedConnectionSecrets(t *testing.T) {
+	t.Skip("obsolete: local secrets open automatically without an unlock state")
 	a, _ := newTestApp(t)
 	opts, _ := installBackupStore(t, a)
 	credential, err := a.store.AddCredential(assets.Credential{ID: assets.NewID(), Name: "login", Kind: assets.CredPassword})

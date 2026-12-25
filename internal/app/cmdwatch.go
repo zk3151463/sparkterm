@@ -174,10 +174,10 @@ func (a *App) clearCmdWatch() {
 }
 
 // visibleTabs returns the set of tabs currently visible across all open
-// workspace windows when the app is ready and unlocked.
+// workspace windows when the app is ready.
 func (a *App) visibleTabs() map[*layout.Tab]bool {
 	vis := make(map[*layout.Tab]bool, len(a.wins))
-	if !a.ready() || a.lock.locked {
+	if !a.ready() {
 		return vis
 	}
 	for _, w := range a.wins {
@@ -193,7 +193,7 @@ func (a *App) visibleTabs() map[*layout.Tab]bool {
 
 // paneVisible reports whether the pane with ID id is in a currently visible tab.
 func (a *App) paneVisible(id int) bool {
-	if !a.ready() || a.lock.locked {
+	if !a.ready() {
 		return false
 	}
 	for _, w := range a.wins {
@@ -216,7 +216,7 @@ func (a *App) paneVisible(id int) bool {
 // watchCommands advances command-completion detection for every terminal pane
 // on the current frame.
 func (a *App) watchCommands(c *ui.Context) {
-	if !a.ready() || a.lock.locked {
+	if !a.ready() {
 		return
 	}
 	now := c.Now()

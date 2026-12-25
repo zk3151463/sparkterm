@@ -206,25 +206,6 @@ func TestBackupRDPCerts(t *testing.T) {
 	}
 }
 
-// TestResetDeletesRDPCerts: a reset of the app lock deletes the trusted
-// desktop certificates with the rest of the data.
-func TestResetDeletesRDPCerts(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, rdp.KnownCertsFile)
-	if err := os.WriteFile(path, []byte("{}"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, resetFile), nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if done, err := finishReset(dir); !done || err != nil {
-		t.Fatalf("finishReset = %v, %v", done, err)
-	}
-	if _, err := os.Stat(path); !os.IsNotExist(err) {
-		t.Fatalf("%s kept after the reset: %v", rdp.KnownCertsFile, err)
-	}
-}
-
 // TestDesktopKeyCode: a key event's physical key goes to the desktop;
 // one naming none still sends the keys that type no text.
 func TestDesktopKeyCode(t *testing.T) {

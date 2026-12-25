@@ -324,8 +324,7 @@ func (a *App) openEditorWindow(cn *conn) {
 // editorClosing says whether the editor's window may close, as the user
 // closes it: with unsaved changes it stays and asks what to do with them.
 func (a *App) editorClosing(cn *conn) bool {
-	// A reset of the app lock deletes the drafts with everything else.
-	if a.lock.resetting || a.quitting.Load() {
+	if a.quitting.Load() {
 		return true
 	}
 	if cn.ed.dirty.Load() {
@@ -514,11 +513,6 @@ func (a *App) editorWindowView(c *ui.Context, cn *conn) {
 	// Its menus are the main window's (contextMenuIn).
 	a.winState = a.main
 	defer a.settle()
-	c.Root().ObserveInput(a.noteInput)
-	if a.lockGate(c) {
-		a.lockedWindowView(c, cn)
-		return
-	}
 	ew := cn.ed
 	if !ew.local {
 		a.ensureSFTP(cn)

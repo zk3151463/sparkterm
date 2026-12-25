@@ -45,7 +45,6 @@ const (
 	// number, 1 to tabJumps; the last shows the last tab.
 	actTab          = "selectTab"
 	actCompletePath = "completePath"
-	actLock         = "lockApp"
 	actToggleHidden = "toggleHiddenFiles"
 )
 
@@ -163,7 +162,6 @@ var actions = append([]action{
 	{actSessionLogs, locales.Messages.SessionLogs, icons.FileText, keymap.Combo{Mods: aiMods, Key: ui.KeyL}, scopeMain},
 	{actHistory, locales.Messages.CommandHistory, icons.History, keymap.Combo{Mods: aiMods, Key: ui.KeyH}, scopeMain},
 	{actCompletePath, locales.Messages.CompletePath, icons.PathList, keymap.Combo{Mods: appMods, Key: ui.KeyJ}, scopeMain},
-	{actLock, locales.Messages.AppLockAction, icons.Lock, keymap.Combo{Mods: appMods, Key: ui.KeyY}, scopeMain},
 	// Beside the ⌘⇧. of Finder, which stops every AI turn here.
 	{actToggleHidden, locales.Messages.ShowHiddenFiles, icons.ShowHidden, keymap.Combo{Mods: aiMods, Key: ui.KeyComma}, scopeMain},
 }, tabActions()...)
@@ -412,13 +410,6 @@ func (a *App) runAction(id string) {
 		return
 	}
 	switch id {
-	case actLock:
-		// With no lock set up, it shows where one is.
-		if !a.lock.cfg.Enabled() {
-			a.openSettings(prefSecurity)
-			return
-		}
-		a.LockApp()
 	case actCommandPalette:
 		a.openPalette()
 	case actQuickConnect:

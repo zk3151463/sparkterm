@@ -8,7 +8,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"slices"
 	"testing"
 
 	"github.com/zk3151463/sparkterm/internal/keychain"
@@ -44,11 +43,18 @@ func TestRDPHostEncryptedPasswordStorage(t *testing.T) {
 	if err := vault.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if keys := system.Keys(); !slices.Equal(keys, []string{keychain.MasterKey}) {
-		t.Fatal("the system store should contain only the master key")
+	if keys := system.Keys(); len(keys) != 1 || keys[0] != keychain.MasterKey {
+		t.Fatalf("the system store should contain only the master key: %q", keys)
 	}
 	assertRDPSecretsAbsent(t, metadataPath, hostSecret, sharedSecret)
 	assertRDPSecretsAbsent(t, options.Path, hostSecret, sharedSecret)
+	sealed, err := os.ReadFile(options.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(sealed, []byte("SPARKTERM-SECRETS\x00")) {
+		t.Fatal("secrets were not persisted in the encrypted store")
+	}
 
 	metadata = mustOpenAssets(t, metadataPath)
 	vault = openRDPSecretTestStore(t, options)

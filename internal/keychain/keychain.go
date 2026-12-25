@@ -1,5 +1,5 @@
-// Package keychain stores business secrets in a local encrypted file, with only
-// its random master key in the operating system keychain.
+// Package keychain stores business secrets in a local plain JSON file, with
+// a shared lock so several copies of the app can read and update it.
 package keychain
 
 import (
@@ -23,7 +23,7 @@ var Kinds = []Kind{Password, PrivateKey, Passphrase}
 // host/<id>/<kind>, host/<id>/startup, host/<id>/preconnect, cred/<id>/<kind>, proxy/<id>/password, forward/<id>/password,
 // snippet/<id>/content, ai/<profileID>/apikey, ai/<agentID>/env/<NAME>,
 // backup/<id>/secret, backup/<id>/key, localkey/<keyID>/passphrase,
-// mcp/token, applock/config and applock/totp.
+// mcp/token.
 
 // Cred is the entry of a credential's secret: cred/<id>/<kind>.
 // Host is a host-owned secret entry.
@@ -70,15 +70,6 @@ func LocalKeyPassphrase(keyID string) string { return "localkey/" + keyID + "/pa
 // MCPToken is the bearer token of the MCP endpoint.
 const MCPToken = "mcp/token"
 
-// AppLock is what opens the app lock (applock.Config.Record), which
-// wins over applock.json, so that deleting or replacing that file does
-// not remove the lock.
-const AppLock = "applock/config"
-
-// AppLockTOTP is the secret of the one-time codes that open the app lock
-// on this computer, so no backup holds it.
-const AppLockTOTP = "applock/totp"
-
 // AIKey is the API key of a built-in provider profile: ai/<profileID>/apikey.
 func AIKey(profileID string) string { return "ai/" + profileID + "/apikey" }
 
@@ -99,7 +90,7 @@ type Backend interface {
 }
 
 // Keychain is the secret store facade. New is only for explicit test injection;
-// production must use OpenLocked or Open, which never fall back to memory.
+// production must use OpenLocked or Open.
 type Keychain struct {
 	mu       sync.Mutex
 	unlockMu sync.Mutex
@@ -109,8 +100,17 @@ type Keychain struct {
 
 func New(b Backend) *Keychain { return &Keychain{b: b} }
 
+// testLocked reports whether an injected test backend simulates a locked
+// store; production backends never do.
+func (k *Keychain) testLocked() bool {
+	if b, ok := k.b.(*fileStore); ok {
+		return b.testLocked()
+	}
+	return false
+}
+
 func (k *Keychain) Backend() Backend {
-	if _, ok := k.b.(*encryptedStore); ok {
+	if _, ok := k.b.(*fileStore); ok {
 		return k
 	}
 	return k.b
@@ -119,7 +119,7 @@ func (k *Keychain) Backend() Backend {
 func (k *Keychain) Get(key string) ([]byte, error) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.closed {
+	if k.closed || k.testLocked() {
 		return nil, &OpError{Op: "closed", Err: ErrLocked}
 	}
 	return k.b.Get(key)
@@ -127,7 +127,7 @@ func (k *Keychain) Get(key string) ([]byte, error) {
 func (k *Keychain) Set(key string, value []byte) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.closed {
+	if k.closed || k.testLocked() {
 		return &OpError{Op: "closed", Err: ErrLocked}
 	}
 	return k.b.Set(key, value)
@@ -135,7 +135,7 @@ func (k *Keychain) Set(key string, value []byte) error {
 func (k *Keychain) Delete(key string) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.closed {
+	if k.closed || k.testLocked() {
 		return &OpError{Op: "closed", Err: ErrLocked}
 	}
 	err := k.b.Delete(key)
@@ -156,7 +156,7 @@ func (k *Keychain) Exists(key string) (bool, error) {
 	return err == nil, err
 }
 
-// Change is one mutation in an atomic encrypted-file commit.
+// Change is one mutation in an atomic file commit.
 type Change struct {
 	Key    string
 	Value  []byte
@@ -168,10 +168,10 @@ type Change struct {
 func (k *Keychain) Apply(changes []Change) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.closed {
+	if k.closed || k.testLocked() {
 		return &OpError{Op: "closed", Err: ErrLocked}
 	}
-	if b, ok := k.b.(*encryptedStore); ok {
+	if b, ok := k.b.(*fileStore); ok {
 		return b.apply(changes)
 	}
 	old := make([]Change, 0, len(changes))
@@ -216,17 +216,15 @@ func (k *Keychain) DeleteCred(id string) error {
 	return k.Apply(changes)
 }
 
-// Wipe deletes every secret, whether or not the store is unlocked: a
-// locked one loses its file, and starts empty when it is unlocked again.
-// The master key stays.
+// Wipe deletes every secret from the store.
 func (k *Keychain) Wipe() error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.closed {
+	if k.closed || k.testLocked() {
 		return &OpError{Op: "closed", Err: ErrLocked}
 	}
 	switch b := k.b.(type) {
-	case *encryptedStore:
+	case *fileStore:
 		return b.wipe()
 	case *Memory:
 		b.mu.Lock()
@@ -240,7 +238,7 @@ func (k *Keychain) Wipe() error {
 	return errors.New("keychain: this store cannot be wiped")
 }
 
-// Close clears the cached master key and releases the lifetime lock.
+// Close releases the lifetime lock.
 func (k *Keychain) Close() error {
 	k.mu.Lock()
 	if k.closed {
@@ -254,7 +252,7 @@ func (k *Keychain) Close() error {
 	defer k.unlockMu.Unlock()
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if b, ok := k.b.(*encryptedStore); ok {
+	if b, ok := k.b.(*fileStore); ok {
 		return b.close()
 	}
 	return nil

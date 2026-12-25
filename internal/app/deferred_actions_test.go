@@ -11,6 +11,7 @@ import (
 )
 
 func TestDeferredCredentialSaveKeepsDraftThroughCancelAndRetry(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
 	a, tt := lockedTestApp(t, b)
@@ -51,6 +52,7 @@ func TestDeferredCredentialSaveKeepsDraftThroughCancelAndRetry(t *testing.T) {
 }
 
 func TestDeferredMetadataFormsDoNotRequestSecrets(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, _ := lockedTestApp(t, b)
 	a.openEditor(nil)
@@ -79,6 +81,7 @@ func TestDeferredMetadataFormsDoNotRequestSecrets(t *testing.T) {
 }
 
 func TestDeferredSnippetSaveResumesAfterAuthorization(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory()}
 	a, tt := lockedTestApp(t, b)
 	a.openSnippet(en, assets.Snippet{}, false)
@@ -100,6 +103,7 @@ func TestDeferredSnippetSaveResumesAfterAuthorization(t *testing.T) {
 }
 
 func TestDeferredExistingVaultAllowsMetadataEditAndPlainOwnerDeletion(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	a, _ := newTestApp(t)
 	opts, _ := installBackupStore(t, a)
 	h := savePasswordHost(t, a, "example.test")
@@ -147,6 +151,7 @@ func TestDeferredExistingVaultAllowsMetadataEditAndPlainOwnerDeletion(t *testing
 }
 
 func TestDeferredAuthorizationDoesNotSaveReplacedDraft(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	b := &authorizationBackend{Memory: keychain.NewMemory(), entered: make(chan struct{}), release: make(chan struct{})}
 	a, tt := lockedTestApp(t, b)
 	a.openCredForm(nil, nil)
@@ -164,6 +169,7 @@ func TestDeferredAuthorizationDoesNotSaveReplacedDraft(t *testing.T) {
 }
 
 func TestDeferredManualForwardUsesTemporaryPasswordWithoutUnlock(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	srv, _ := keyServer(t)
 	srv.DirectTCPIP = true
 	b := &authorizationBackend{Memory: keychain.NewMemory()}

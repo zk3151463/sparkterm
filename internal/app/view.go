@@ -46,28 +46,22 @@ func (a *App) frameView(c *ui.Context, w *winState) {
 	defer a.markShown(w)
 	a.closeEmpty(w)
 	a.applyZoom(c, w == a.main)
-	c.Root().ObserveInput(func(ev ui.InputEvent) {
-		a.noteInput(ev)
+	c.Root().ObserveInput(func(ui.InputEvent) {
 		a.focusWin = w
 	})
 	sheets := w == a.sheetWin()
 	m := locales.In(c.Locale())
-	// What toasts would tell, which may name hosts, waits for the unlock.
-	locked := a.ready() && a.lockGate(c)
-	if !locked && sheets {
+	if sheets {
 		for _, t := range a.toasts {
 			c.AddToast(t(m))
 		}
 		a.toasts = nil
 	}
-	if !a.ready() || locked {
-		switch {
-		case w != a.main:
-			a.lockedBody(c)
-		case !a.ready():
+	if !a.ready() {
+		if w == a.main {
 			a.unlockView(c)
-		default:
-			a.lockView(c)
+		} else {
+			a.waitingBody(c)
 		}
 		return
 	}
@@ -203,7 +197,23 @@ func (a *App) frameView(c *ui.Context, w *winState) {
 	a.costView(c, m)
 	a.unlockModal(c, m, tok)
 	a.masterPasswordView(c, m)
-	a.lockFormView(c, m)
+}
+
+// waitingBody is what a window but the main one shows before the data
+// folder is ready: only the way to the main window.
+func (a *App) waitingBody(c *ui.Context) {
+	base := *c.Theme()
+	base.Font = a.fonts.ui
+	tok := theme.For(a.settings.Theme, base.Dark)
+	c.SetTheme(tok.Apply(base))
+	c.Root().Background(tok.Canvas)
+	m := locales.In(c.Locale())
+	ui.Column(c).Fill().TextColor(tok.Text).AlignItems(ui.Center).Justify(ui.Center).Gap(theme.Space(4)).Children(func() {
+		sheetTitle(c, m.SecretsLockedTitle())
+		if pill(c, m.TrayShowWindow(), true, false, false) {
+			a.activateMainWindow()
+		}
+	})
 }
 
 // sidebarMin and sidebarMax bound the width the sidebar is dragged to.

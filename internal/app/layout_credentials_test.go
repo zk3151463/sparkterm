@@ -16,6 +16,7 @@ import (
 )
 
 func TestLayoutRememberedLocalCredentialsWaitForUnlock(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	for _, where := range []string{"target", "jump", "none"} {
 		t.Run(where, func(t *testing.T) {
 			dir, backend := t.TempDir(), keychain.NewMemory()

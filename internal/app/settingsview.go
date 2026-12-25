@@ -32,7 +32,6 @@ type prefPage string
 
 const (
 	prefGeneral     prefPage = "general"
-	prefSecurity    prefPage = "security"
 	prefAppearance  prefPage = "appearance"
 	prefTerminal    prefPage = "terminal"
 	prefMonitoring  prefPage = "monitoring"
@@ -68,7 +67,6 @@ func prefGroups(m locales.Messages) []prefGroup {
 	return []prefGroup{
 		{m.SettingsGroupPreferences(), []prefItem{
 			{prefGeneral, icons.Settings, m.General(), m.GeneralDesc()},
-			{prefSecurity, icons.Lock, m.SecuritySection(), m.SecurityDesc()},
 			{prefAppearance, icons.Appearance, m.Appearance(), m.AppearanceDesc()},
 			{prefTerminal, icons.Terminal, m.TerminalSection(), m.TerminalDesc()},
 			{prefMonitoring, icons.Monitor, m.MonitoringSection(), m.MonitoringDesc()},
@@ -285,8 +283,6 @@ func (a *App) settingsPage(c *ui.Context, m locales.Messages, tok theme.Tokens) 
 				switch cur {
 				case prefGeneral:
 					a.prefGeneral(c, m, tok, &s, &changed)
-				case prefSecurity:
-					a.securityPage(c, m, tok)
 				case prefAppearance:
 					a.prefAppearance(c, m, tok, &s, &changed)
 				case prefTerminal:
@@ -1206,18 +1202,6 @@ func (a *App) aboutPage(c *ui.Context, m locales.Messages, tok theme.Tokens) {
 			}
 		})
 		a.storageRow(c, m, g)
-		if !a.kc.PasswordProtected() {
-			g.row(m.AboutSecrets(), "", value(m.SecretsKeychain()))
-			return
-		}
-		g.row(m.AboutSecrets(), m.SecretsMasterPassword(), func() {
-			if pill(c, m.UseSystemKeychainEllipsis(), false, false, false) {
-				a.withSecrets(func() { a.openMasterPassword(masterPwSystem) })
-			}
-			if pill(c, m.ChangePasswordEllipsis(), false, false, false) {
-				a.withSecrets(func() { a.openMasterPassword(masterPwChange) })
-			}
-		})
 	})
 	a.settingsSection(c, tok, icons.OpenWith, m.AboutLinks(), func(g *settingsGroup) {
 		link := func(key, url string) func() {

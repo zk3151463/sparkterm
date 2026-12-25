@@ -4,9 +4,6 @@ import "github.com/zk3151463/sparkterm/internal/layout"
 
 // askExternalClose puts the confirmation on a files pane with unsynced edits.
 func (a *App) askExternalClose(items []layout.Item, close func()) bool {
-	if a.lock.resetting {
-		return false
-	}
 	for _, item := range items {
 		cn := a.conns[item.ID]
 		if cn == nil || cn.fs == nil || len(cn.fs.extUnsynced()) == 0 {
@@ -58,9 +55,6 @@ func (a *App) closeItems(items []layout.Item) {
 // AllowQuit checks the workspace before the desktop closes any windows.
 // Confirmation retries the native quit once with the user's approval.
 func (a *App) AllowQuit(retry func()) bool {
-	if a.lock.resetting {
-		return true
-	}
 	var items []layout.Item
 	for _, w := range a.wins {
 		items = append(items, w.ws.Items()...)

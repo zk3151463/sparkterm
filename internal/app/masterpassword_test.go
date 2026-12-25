@@ -27,6 +27,7 @@ func lockedTestAppIn(t *testing.T, dir string, b keychain.Backend) (*App, *ui.Te
 // nothing stored, a local master password protects the new store, the
 // pending save goes on, and the next launch unlocks only with it.
 func TestMasterPasswordFallback(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	dir := t.TempDir()
 	b := &linuxAuthorizationBackend{Memory: keychain.NewMemory()}
 	b.fail.Store(true)
@@ -105,6 +106,7 @@ func TestMasterPasswordFallback(t *testing.T) {
 // TestMasterPasswordCancel: cancelling the password drops the action
 // waiting on the unlock and leaves the store locked.
 func TestMasterPasswordCancel(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	dir := t.TempDir()
 	b := &linuxAuthorizationBackend{Memory: keychain.NewMemory()}
 	a, _ := lockedTestAppIn(t, dir, b)

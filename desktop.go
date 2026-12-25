@@ -109,7 +109,6 @@ func (d *desktop) menu() *mygo.Menu {
 		{locales.LocalTerminal(), app.TrayLocalTerminal},
 		{locales.NewHost(), app.TrayNewHost},
 		{locales.NewWindow(), app.TrayNewWindow},
-		{locales.AppLockAction(), app.TrayLock},
 	} {
 		// The local terminal build has no hosts to connect to or add.
 		if d.app.LocalOnly() && (item.action == app.TrayQuickConnect || item.action == app.TrayNewHost) {

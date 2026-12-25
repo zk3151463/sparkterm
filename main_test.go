@@ -80,3 +80,17 @@ func TestAppMenuLeavesAppShortcuts(t *testing.T) {
 	}
 	walk(appMenu().Items())
 }
+
+// TestSingleInstanceOnlyInProduction: development builds may run two copies
+// side by side; production builds (mygo build sets mygo.production=1, or
+// MYGO_ENV=production) keep the single-instance lock.
+func TestSingleInstanceOnlyInProduction(t *testing.T) {
+	t.Setenv("MYGO_ENV", "")
+	if got, want := allowMultipleInstances(), mygo.IsDev(); got != want {
+		t.Fatalf("allowMultipleInstances() = %v, want %v", got, want)
+	}
+	t.Setenv("MYGO_ENV", "production")
+	if allowMultipleInstances() {
+		t.Fatal("production builds must keep the single-instance lock")
+	}
+}

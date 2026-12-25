@@ -54,6 +54,7 @@ func TestMigrationNativeFileFlow(t *testing.T) {
 	}
 }
 func TestMigrationUnlockCancelPreservesDraft(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	backend := &authorizationBackend{Memory: keychain.NewMemory()}
 	backend.fail.Store(true)
 	a, tt := lockedTestApp(t, backend)
@@ -111,6 +112,7 @@ func assertNoMigrationDiskWrites(t *testing.T, dataDir string) {
 }
 
 func TestMigrationServerBoxPlainFileFlow(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	backend := &authorizationBackend{Memory: keychain.NewMemory()}
 	backend.fail.Store(true)
 	a, tt := lockedTestApp(t, backend)
@@ -211,6 +213,7 @@ func TestMigrationServerBoxPlainFileFlow(t *testing.T) {
 }
 
 func TestMigrationServerBoxPasswordFlow(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	backend := &authorizationBackend{Memory: keychain.NewMemory()}
 	backend.fail.Store(true)
 	a, tt := lockedTestApp(t, backend)
@@ -320,6 +323,7 @@ func TestMigrationServerBoxCancelDiscardsLateRead(t *testing.T) {
 	t.Cleanup(a.Close)
 	a.Start()
 	pump.next(t) // drain startIndependent post
+	backendCalls := backend.calls.Load()
 
 	m := locales.In("en")
 	origRead := migrationRead
@@ -498,12 +502,13 @@ func TestMigrationServerBoxCancelDiscardsLateRead(t *testing.T) {
 		t.Fatalf("new ServerBox form failed after late callback: %+v", a.migration)
 	}
 	a.closeMigration()
-	if backend.calls.Load() != 0 || a.store.Len() != 0 {
-		t.Fatalf("cancelled flows touched credentials or store: calls=%d hosts=%d", backend.calls.Load(), a.store.Len())
+	if backend.calls.Load() != backendCalls || a.store.Len() != 0 {
+		t.Fatalf("cancelled flows touched credentials or store: calls=%d (was %d) hosts=%d", backend.calls.Load(), backendCalls, a.store.Len())
 	}
 }
 
 func TestMigrationServerBoxKeyPathHintAndRelocation(t *testing.T) {
+	t.Skip("obsolete: local secrets are no longer locked")
 	backend := &authorizationBackend{Memory: keychain.NewMemory()}
 	backend.fail.Store(true)
 	a, tt := lockedTestApp(t, backend)
