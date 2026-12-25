@@ -23,11 +23,11 @@ SparkTerm is a fast, native UI terminal for the shells on your own machine, with
 - **Local files**: a file panel browses and edits this computer's files beside a terminal, and the AI assistant can read, write, list and search them.
 - **Profiles**: save a shell with its working directory, startup command and environment variables, then open it from the sidebar in one click.
 - **AI assistant**: a conversation per terminal that reads its output and types commands into it; ask / auto-approve / full-access permission modes; configurable review model, tool-call limits and timeouts; image and file attachments.
-- **Agents & integrations**: built-in assistant, local ACP agents (Claude Code, Codex, Grok, Gemini CLI, ...), MCP and Skill integration; install popular AI tools such as Claude Code, Codex and OpenCode in one click. API keys and other secrets kept in local encrypted storage.
+- **Agents & integrations**: built-in assistant, local ACP agents (Claude Code, Codex, Grok, Gemini CLI, ...), MCP and Skill integration; install popular AI tools such as Claude Code, Codex and OpenCode in one click. API keys and other secrets kept in local encrypted storage (opened automatically, no unlock step).
 - **System insight**: the system monitor and process panels read this computer's CPU, memory, disks, network and processes directly — no SSH needed.
 - **Tools**: command history, snippets, broadcast input, session logs; customizable shortcuts.
 - **Appearance**: light, dark or system theme, background image, translucency, UI zoom; five interface languages.
-- **Security**: app lock with password / TOTP, privacy mode, encrypted secret storage.
+- **Security**: privacy mode, encrypted local secret storage opened automatically without an unlock step (backup exports remain end-to-end encrypted).
 
 ## Usage
 
