@@ -222,3 +222,21 @@ func TestDockerMissing(t *testing.T) {
 	tt.Frame()
 	waitFor(t, tt, "the note", func() bool { return tt.HasText("Docker is not installed on this server.") })
 }
+
+// TestDockerAndTmuxOnLocalTerminal: both panels read an SSH server; on a
+// local terminal they say so instead of reading a missing session.
+func TestDockerAndTmuxOnLocalTerminal(t *testing.T) {
+	a, tt := newTestApp(t)
+	openLocal(t, a)
+	tt.Frame()
+	a.ShowTool(layout.Docker)
+	tt.Frame()
+	if !tt.HasText("Docker is managed on SSH servers. This pane is a local terminal.") {
+		t.Fatalf("docker texts %q", tt.Texts())
+	}
+	a.ShowTool(layout.Tmux)
+	tt.Frame()
+	if !tt.HasText("tmux is managed on SSH servers. This pane is a local terminal.") {
+		t.Fatalf("tmux texts %q", tt.Texts())
+	}
+}

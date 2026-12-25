@@ -65,6 +65,12 @@ func (a *App) SaveProfile(p settings.Profile) (settings.Profile, error) {
 	if err := a.ApplySettings(s); err != nil {
 		return p, err
 	}
+	// A terminal already open from this profile takes its new name now.
+	for _, c := range a.conns {
+		if c != nil && c.profileID == p.ID {
+			c.host.Name = p.Name
+		}
+	}
 	return p, nil
 }
 
@@ -82,7 +88,18 @@ func (a *App) DeleteProfile(id string) error {
 	if s.LastProfile == id {
 		s.LastProfile = ""
 	}
-	return a.ApplySettings(s)
+	if err := a.ApplySettings(s); err != nil {
+		return err
+	}
+	// A terminal still open from the deleted profile goes back to its
+	// shell's own name.
+	for _, c := range a.conns {
+		if c != nil && c.profileID == id {
+			c.profileID = ""
+			c.host.Name = a.localHost(c.host.ID).Name
+		}
+	}
+	return nil
 }
 
 // Profiles are the saved profiles.

@@ -342,6 +342,10 @@ func (a *App) tmuxPanel(c *ui.Context, m locales.Messages, tok theme.Tokens) {
 		panelNote(c, tok, note)
 		return
 	}
+	if tc == nil || tc.s == nil {
+		panelNote(c, tok, m.TmuxLocal())
+		return
+	}
 	here := tmuxHere(tc)
 	a.readTmux(c, tc, tmuxTag(here), false)
 	ui.Row(c.Key("tmuxtools")).Gap(8).FillWidth().AlignItems(ui.Center).Children(func() {

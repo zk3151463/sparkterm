@@ -215,6 +215,10 @@ func (a *App) dockerPanel(c *ui.Context, m locales.Messages, tok theme.Tokens) {
 		panelNote(c, tok, note)
 		return
 	}
+	if tc == nil || tc.s == nil {
+		panelNote(c, tok, m.DockerLocal())
+		return
+	}
 	a.readDocker(c, tc, false)
 	ui.Row(c.Key("dockertools")).Gap(8).FillWidth().AlignItems(ui.Center).Children(func() {
 		formSegmented(c.Key("dockerview"), &d.view, false, m.DockerContainers(strconv.Itoa(len(d.info.Containers))), m.DockerImages(strconv.Itoa(len(d.info.Images)))).

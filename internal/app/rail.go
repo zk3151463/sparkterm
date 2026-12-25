@@ -430,6 +430,11 @@ func tickDur(c *ui.Context, d time.Duration) {
 
 // liveHost is h as saved now, or as the pane opened it when it is gone.
 func (a *App) liveHost(h assets.Host) assets.Host {
+	if isLocal(h.ID) {
+		// A local terminal carries the name of the profile it was opened
+		// from; the store has no say over it.
+		return h
+	}
 	if cur, ok := a.host(h.ID); ok {
 		return cur
 	}

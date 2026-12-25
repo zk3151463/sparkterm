@@ -99,10 +99,22 @@ func (a *App) profileItem(c *ui.Context, m locales.Messages, p settings.Profile,
 			})
 		})
 	})
-	if !a.multi.on && it.DoubleClicked() {
-		a.openProfileByID(m, p.ID)
+	if !a.multi.on && it.Clicked() {
+		a.activateProfile(m, p)
 	}
 	a.contextMenu(it, func() []menuEntry { return a.profileEntriesFor(m, p) })
+}
+
+// activateProfile shows the terminal this profile opened, or opens one.
+func (a *App) activateProfile(m locales.Messages, p settings.Profile) {
+	for _, c := range a.conns {
+		if c != nil && c.profileID == p.ID {
+			defer a.enterOf(c.id)()
+			a.showPane(c)
+			return
+		}
+	}
+	a.openProfileByID(m, p.ID)
 }
 
 // openProfileByID opens the saved profile, telling the user when it could

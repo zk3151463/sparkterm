@@ -280,12 +280,13 @@ var renewalMarkWidth = 14 + theme.Space(1)
 
 // hostItem is a host of the sidebar: its tile, then its name, and while
 // the pointer is over it or it is chosen, what to do with it at the end
-// (files, and the rest in its menu, as on a right click; a double click
-// connects). A dot on the tile's corner tells how its sessions are, a
-// mark at the end that its subscription renews soon. Resting the pointer
-// on it shows its card; its latency shows at the end while its actions
-// do not. The item lays its children out reversed, so that
-// the tile it is given (after its label, as a badge) comes first.
+// (files, and the rest in its menu, as on a right click; a click shows
+// its session on the right, or opens one). A dot on the tile's corner
+// tells how its sessions are, a mark at the end that its subscription
+// renews soon. Resting the pointer on it shows its card; its latency
+// shows at the end while its actions do not. The item lays its children
+// out reversed, so that the tile it is given (after its label, as a
+// badge) comes first.
 func (a *App) hostItem(c *ui.Context, m locales.Messages, h assets.Host, prefix string) {
 	tok := currentTokens(c)
 	it := ui.SidebarItem(c.Key(prefix+h.ID), prefix+h.ID, nil, a.pv(h.Label())).Reverse().Description(a.pv(a.hostTip(m, h))).Drag(dragHost{h.ID})
@@ -362,10 +363,55 @@ func (a *App) hostItem(c *ui.Context, m locales.Messages, h assets.Host, prefix 
 	case a.multi.on && it.Clicked():
 		a.pickHost(h.ID, !a.multi.hosts[h.ID])
 		c.Invalidate() // the groups above and the toolbar, built already
-	case !a.multi.on && it.DoubleClicked():
-		a.Connect(h.ID, openAt{})
+	case !a.multi.on && it.Clicked():
+		a.activateHost(h.ID)
 	}
 	a.contextMenu(it, func() []menuEntry { return a.hostEntries(m, h) })
+}
+
+// hostPane is the pane of hostID to show on a click in the sidebar: its
+// session first, or a files/AI pane on that host when it has no session.
+// Panes in the active tab, and the one focused last, win over others.
+func (a *App) hostPane(hostID string) *conn {
+	var best *conn
+	bestScore := -1
+	for _, c := range a.conns {
+		if c == nil || c.host.ID != hostID || isTool(c.kind) {
+			continue
+		}
+		rank := 0
+		switch c.kind {
+		case layout.Terminal, layout.Desktop:
+			rank = 2
+		case layout.Files, layout.AI:
+			rank = 1
+		}
+		if t, _ := a.ws.Locate(c.id); t != nil {
+			if t == a.ws.ActiveTab() {
+				rank += 4
+			} else {
+				rank += 2
+			}
+			if t.Focus == c.id || a.toolFocus[t.ID] == c.id {
+				rank++
+			}
+		}
+		if rank > bestScore || (rank == bestScore && best != nil && c.id > best.id) {
+			best, bestScore = c, rank
+		}
+	}
+	return best
+}
+
+// activateHost shows hostID's pane on the right, or opens a session when
+// it has none.
+func (a *App) activateHost(hostID string) {
+	if c := a.hostPane(hostID); c != nil {
+		defer a.enterOf(c.id)()
+		a.showPane(c)
+		return
+	}
+	_, _ = a.Connect(hostID, openAt{})
 }
 
 // hostEntries are what can be done with a sidebar host: its context

@@ -230,6 +230,9 @@ func (a *App) openProfileAt(p settings.Profile, dir string, run bool) (int, erro
 	}
 	if c := a.conns[paneID]; c != nil {
 		c.profileID = p.ID
+		// The terminal is known by its profile's name in the sidebar, tab
+		// and pane header, rather than by the shell it runs.
+		c.host.Name = p.Name
 	}
 	if run {
 		if line := strings.TrimSpace(p.Run); line != "" {
